@@ -165,7 +165,7 @@
         ::-webkit-scrollbar-thumb { background: #fb7185; border-radius: 9999px; }
     </style>
 </head>
-<body class="relative flex flex-col justify-between selection:bg-pink-300 selection:text-rose-900">
+<body class="relative flex flex-col justify-between selection:bg-pink-300 selection:text-rose-900 pb-16">
 
     <div id="hearts-bg" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
 
@@ -424,7 +424,7 @@
                 </div>
             </section>
 
-            <!-- APP 2: CHAT (Nakatago sa dashboard; magbubukas lang kapag na-click ang Chat Messenger folder) -->
+            <!-- APP 2: CHAT -->
             <section id="panel-chat" class="app-panel hidden glass-panel rounded-3xl p-4 sm:p-6 animate-pop-in flex-col max-h-[85vh]">
                 <div class="flex items-center justify-between pb-3 mb-3 border-b border-pink-200 shrink-0">
                     <div class="flex items-center gap-2.5">
@@ -554,7 +554,6 @@
                     <span class="text-xs bg-purple-100 text-purple-700 px-3 py-1 rounded-full font-bold">Exclusive Secret Area ✨</span>
                 </div>
 
-                <!-- Open When Secret Notes -->
                 <div class="bg-white/90 rounded-2xl p-5 border-2 border-pink-200 shadow-sm space-y-3">
                     <h3 class="font-bold text-rose-950 text-base flex items-center gap-2">
                         <span>💌</span>
@@ -577,7 +576,6 @@
                     <div id="surprise-note-display" class="hidden mt-3 p-4 rounded-xl bg-gradient-to-r from-rose-50 to-pink-50 border border-rose-200 text-xs sm:text-sm text-rose-950 font-medium leading-relaxed"></div>
                 </div>
 
-                <!-- Daily Mini Quiz Card -->
                 <div class="bg-white/90 rounded-2xl p-5 border-2 border-pink-200 shadow-sm space-y-3">
                     <h3 class="font-bold text-rose-950 text-base flex items-center gap-2">
                         <span>🧠</span>
@@ -653,10 +651,11 @@
             </div>
         </div>
     </div>
-     <!-- GPS Center Button Extension -->
-<div id="gps-float-btn" style="position: fixed; bottom: 80px; right: 20px; z-index: 9999; background: #ff4d6d; color: white; border-radius: 50%; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.3); cursor: pointer; font-size: 20px;" title="Pumunta sa aking Lokasyon">
-  📍
-</div>
+
+    <!-- GPS Center Button Extension -->
+    <div id="gps-float-btn" style="position: fixed; bottom: 25px; right: 20px; z-index: 9999; background: #ff4d6d; color: white; border-radius: 50%; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.3); cursor: pointer; font-size: 20px;" title="Pumunta sa aking Lokasyon">
+      📍
+    </div>
 
 <script>
   document.getElementById('gps-float-btn').addEventListener('click', function() {
@@ -665,7 +664,6 @@
         const lat = position.coords.latitude;
         const lng = position.coords.longitude;
         
-        // Kung gumagamit ang app mo ng Leaflet map o Google Maps window instance
         if (window.mapInstance) {
           window.mapInstance.setView([lat, lng], 16);
         } else if (typeof map !== 'undefined' && map.setView) {
@@ -1283,14 +1281,30 @@
                 }
 
                 grid.innerHTML = album.map(function(item) {
-                    return '<div class="glass-card rounded-2xl p-2.5 border border-pink-200 flex flex-col justify-between shadow-sm animate-pop-in">' +
-                        '<img src="' + item.image + '" class="w-full h-36 sm:h-44 object-cover rounded-xl shadow-inner mb-2" />' +
+                    return '<div class="glass-card rounded-2xl p-2.5 border border-pink-200 flex flex-col justify-between shadow-sm animate-pop-in cursor-pointer" onclick="openFullImage(\'' + item.image + '\')">' +
+                        '<div class="w-full h-36 sm:h-44 rounded-xl overflow-hidden bg-slate-950 mb-2">' +
+                        '<img src="' + item.image + '" class="w-full h-full object-cover" />' +
+                        '</div>' +
                         '<div class="flex justify-between items-center text-[11px] text-rose-600 px-1">' +
                         '<span>📸 <strong>' + escapeHTML(item.author) + '</strong></span>' +
                         '<span class="text-[10px] text-rose-400">' + escapeHTML(item.timeStr || "") + '</span>' +
                         '</div>' +
                         '</div>';
                 }).join("");
+            };
+
+            window.openFullImage = function(imgSrc) {
+                let modal = document.getElementById("full-image-modal");
+                if (!modal) {
+                    modal = document.createElement("div");
+                    modal.id = "full-image-modal";
+                    modal.className = "fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer";
+                    modal.innerHTML = '<div class="relative max-w-2xl w-full max-h-[90vh] flex items-center justify-center"><img id="full-modal-img" class="max-h-[85vh] max-w-full rounded-2xl shadow-2xl object-contain" /><button class="absolute top-2 right-2 bg-rose-600 text-white rounded-full w-8 h-8 font-bold flex items-center justify-center text-sm shadow">✕</button></div>';
+                    modal.onclick = function() { modal.classList.add("hidden"); };
+                    document.body.appendChild(modal);
+                }
+                document.getElementById("full-modal-img").src = imgSrc;
+                modal.classList.remove("hidden");
             };
 
             window.renderAllDesktopApps = function() {
@@ -1348,7 +1362,6 @@
                 }
             }
 
-            // SURPRISE VAULT FUNCTIONS
             window.openSurpriseNote = function(type) {
                 const box = document.getElementById("surprise-note-display");
                 box.classList.remove("hidden");
@@ -1694,6 +1707,7 @@
             }, 950);
         })();
     </script>
+
     <!-- FIREBASE CLOUD SYNC MODULE -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
