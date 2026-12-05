@@ -188,6 +188,18 @@ div:has(> button) {
   max-width: 100% !important;
   box-sizing: border-box !important;
 }
+        /* Ayusin ang chat box container para may sapat na espasyo sa ilalim */
+.chat-messages, .messages-container {
+  padding-bottom: 90px !important;
+  box-sizing: border-box !important;
+}
+
+/* Ayusin ang buong bottom container (quick buttons at input bar) para hindi sumapaw */
+.chat-footer, .input-container, .bottom-bar {
+  position: relative !important;
+  z-index: 10 !important;
+  background: inherit;
+}
     </style>
 </head>
 <body class="relative flex flex-col justify-between selection:bg-pink-300 selection:text-rose-900">
