@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOVE OS v3.0 | Berto & Sunog ❤️</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Dancing Script -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --bg-blush: #fff0f5;
+            --pink-soft: #ffe4ec;
+            --pink-medium: #fbcfe8;
+            --pink-primary: #f43f5e;
+            --pink-deep: #be123c;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #ffe4ec 0%, #fff0f5 50%, #fbcfe8 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #4c0519;
+        }
+
+        .font-romantic {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 12px 35px rgba(244, 63, 94, 0.14);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(251, 207, 232, 0.8);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(244, 63, 94, 0.15);
+            border-color: #f43f5e;
+        }
+
+        .heart-particle {
+            position: fixed;
+            bottom: -40px;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatUp linear forwards;
+            opacity: 0.55;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 0; }
+            15% { opacity: 0.65; }
+            85% { opacity: 0.65; }
+            100% { transform: translateY(-110vh) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .animate-pop-in {
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.12); }
+        }
+
+        .heartbeat {
+            animation: heartbeat 1.8s infinite ease-in-out;
+        }
+
+        .keypad-btn {
+            pointer-events: auto;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.1s ease, background-color 0.15s ease;
+        }
+        .keypad-btn:active {
+            transform: scale(0.92);
+        }
+
+        .burst-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            font-size: 1.4rem;
+            animation: burstOut 0.85s ease-out forwards;
+        }
+
+        @keyframes burstOut {
+            0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.35); opacity: 0; }
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #fff0f5; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb { background: #fb7185; border-radius: 9999px; }
+    </style>
+</head>
+<body class="relative flex flex-col justify-between selection:bg-pink-300 selection:text-rose-900">
+
+    <div id="hearts-bg" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- LOCK SCREEN -->
+    <main id="lock-screen" class="relative z-20 flex-grow flex items-center justify-center p-4 transition-opacity duration-300">
+        <div id="lock-card" class="glass-panel w-full max-w-sm rounded-3xl p-7 sm:p-8 text-center animate-pop-in">
+            <div id="passcode-step">
+                <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-tr from-rose-500 to-pink-400 flex items-center justify-center text-white text-3xl shadow-lg shadow-rose-300/60 heartbeat">
+                    ❤️
+                </div>
+
+                <h1 class="text-2xl font-bold text-rose-950 tracking-tight">LOVE OS v3.0</h1>
+                <p class="text-xs font-medium text-rose-500 mt-1">Protected System • For Berto & Sunog 💕</p>
+
+                <div id="dots-container" class="flex justify-center gap-2.5 my-6">
+                    <span id="dot-0" class="w-3.5 h-3.5 rounded-full border-2 border-pink-300 transition-all duration-200"></span>
+                    <span id="dot-1" class="w-3.5 h-3.5 rounded-full border-2 border-pink-300 transition-all duration-200"></span>
+                    <span id="dot-2" class="w-3.5 h-3.5 rounded-full border-2 border-pink-300 transition-all duration-200"></span>
+                    <span id="dot-3" class="w-3.5 h-3.5 rounded-full border-2 border-pink-300 transition-all duration-200"></span>
+                    <span id="dot-4" class="w-3.5 h-3.5 rounded-full border-2 border-pink-300 transition-all duration-200"></span>
+                    <span id="dot-5" class="w-3.5 h-3.5 rounded-full border-2 border-pink-300 transition-all duration-200"></span>
+                    <span id="dot-6" class="w-3.5 h-3.5 rounded-full border-2 border-pink-300 transition-all duration-200"></span>
+                    <span id="dot-7" class="w-3.5 h-3.5 rounded-full border-2 border-pink-300 transition-all duration-200"></span>
+                </div>
+
+                <p id="passcode-status" class="text-xs text-rose-400 font-medium mb-4 min-h-[18px] transition-colors">
+                    Hint: Our special date (MMDDYYYY)
+                </p>
+
+                <div id="keypad-grid" class="grid grid-cols-3 gap-3 max-w-[260px] mx-auto">
+                    <button type="button" data-key="1" class="keypad-btn bg-white/90 hover:bg-pink-100 text-rose-800 font-bold py-3.5 rounded-2xl shadow-sm border border-pink-200 text-lg">1</button>
+                    <button type="button" data-key="2" class="keypad-btn bg-white/90 hover:bg-pink-100 text-rose-800 font-bold py-3.5 rounded-2xl shadow-sm border border-pink-200 text-lg">2</button>
+                    <button type="button" data-key="3" class="keypad-btn bg-white/90 hover:bg-pink-100 text-rose-800 font-bold py-3.5 rounded-2xl shadow-sm border border-pink-200 text-lg">3</button>
+                    <button type="button" data-key="4" class="keypad-btn bg-white/90 hover:bg-pink-100 text-rose-800 font-bold py-3.5 rounded-2xl shadow-sm border border-pink-200 text-lg">4</button>
+                    <button type="button" data-key="5" class="keypad-btn bg-white/90 hover:bg-pink-100 text-rose-800 font-bold py-3.5 rounded-2xl shadow-sm border border-pink-200 text-lg">5</button>
+                    <button type="button" data-key="6" class="keypad-btn bg-white/90 hover:bg-pink-100 text-rose-800 font-bold py-3.5 rounded-2xl shadow-sm border border-pink-200 text-lg">6</button>
+                    <button type="button" data-key="7" class="keypad-btn bg-white/90 hover:bg-pink-100 text-rose-800 font-bold py-3.5 rounded-2xl shadow-sm border border-pink-200 text-lg">7</button>
+                    <button type="button" data-key="8" class="keypad-btn bg-white/90 hover:bg-pink-100 text-rose-800 font-bold py-3.5 rounded-2xl shadow-sm border border-pink-200 text-lg">8</button>
+                    <button type="button" data-key="9" class="keypad-btn bg-white/90 hover:bg-pink-100 text-rose-800 font-bold py-3.5 rounded-2xl shadow-sm border border-pink-200 text-lg">9</button>
+                    <button type="button" data-action="clear" class="keypad-btn bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold py-3.5 rounded-2xl shadow-sm text-sm">C</button>
+                    <button type="button" data-key="0" class="keypad-btn bg-white/90 hover:bg-pink-100 text-rose-800 font-bold py-3.5 rounded-2xl shadow-sm border border-pink-200 text-lg">0</button>
+                    <button type="button" data-action="back" class="keypad-btn bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold py-3.5 rounded-2xl shadow-sm text-base">⌫</button>
+                </div>
+            </div>
+
+            <div id="identity-step" class="hidden animate-pop-in">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-semibold mb-3">
+                    <span>✓ Passcode Verified (09242025)</span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-bold text-rose-950 mb-1">Who is logging in?</h2>
+                <p class="text-xs text-rose-600 mb-5">Piliin ang profile mo para ma-open ang Love OS desktop!</p>
+
+                <div class="grid grid-cols-2 gap-3 mb-5">
+                    <button type="button" id="btn-select-berto" class="keypad-btn glass-card rounded-2xl p-4 flex flex-col items-center gap-2.5 group hover:bg-rose-50 border-2 border-pink-200 hover:border-rose-500">
+                        <div id="login-avatar-berto" class="w-14 h-14 rounded-full bg-gradient-to-tr from-pink-400 to-rose-400 text-white flex items-center justify-center text-2xl shadow-md group-hover:scale-110 transition overflow-hidden">🐻</div>
+                        <div>
+                            <h3 class="font-bold text-base text-rose-950">Berto 🐻</h3>
+                            <p class="text-[11px] text-rose-500 font-medium">Baby / Girlfriend</p>
+                        </div>
+                    </button>
+
+                    <button type="button" id="btn-select-sunog" class="keypad-btn glass-card rounded-2xl p-4 flex flex-col items-center gap-2.5 group hover:bg-rose-50 border-2 border-pink-200 hover:border-rose-500">
+                        <div id="login-avatar-sunog" class="w-14 h-14 rounded-full bg-gradient-to-tr from-rose-600 to-pink-500 text-white flex items-center justify-center text-2xl shadow-md group-hover:scale-110 transition overflow-hidden">☀️</div>
+                        <div>
+                            <h3 class="font-bold text-base text-rose-950">Sunog ☀️</h3>
+                            <p class="text-[11px] text-rose-500 font-medium">Love / Boyfriend</p>
+                        </div>
+                    </button>
+                </div>
+
+                <p id="sync-status-login" class="text-[11px] text-rose-500 flex items-center justify-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Connecting to Cloud Sync...</span>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- DASHBOARD SCREEN -->
+    <div id="dashboard-screen" class="hidden relative z-10 flex-col min-h-screen">
+        <header class="glass-panel sticky top-0 z-30 px-4 py-3 sm:px-6 border-b border-pink-200/70">
+            <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+                    <span class="font-bold text-rose-950 text-sm sm:text-base">LOVE OS v3.0</span>
+                    <span id="live-clock" class="hidden sm:inline-block text-xs px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-mono font-semibold">12:00 AM</span>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3 text-xs font-medium">
+                    <!-- Profile Switcher & Avatar Customizer Trigger -->
+                    <button type="button" id="btn-open-profile-modal" class="cursor-pointer flex items-center gap-2 bg-white/90 px-3 py-1.5 rounded-full border border-pink-200 shadow-sm hover:bg-rose-50 transition" title="Change Profile / Avatar">
+                        <div id="header-user-avatar" class="w-6 h-6 rounded-full bg-rose-200 flex items-center justify-center text-xs overflow-hidden">🐻</div>
+                        <span class="text-rose-900"><strong id="active-user-name" class="text-rose-600">Berto</strong> ⚙️</span>
+                    </button>
+
+                    <button type="button" id="btn-lock-system" title="Lock Screen" class="cursor-pointer px-3 py-1.5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-700 font-semibold transition flex items-center gap-1.5">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        <span>Lock</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-grow max-w-5xl w-full mx-auto p-3.5 sm:p-6 md:p-8">
+            <!-- Location Status Banner -->
+            <div class="glass-panel rounded-2xl px-4 py-2.5 mb-4 flex items-center justify-between text-xs animate-pop-in border border-pink-200">
+                <div class="flex items-center gap-2 text-rose-700 font-medium truncate">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                    <span id="header-location-status" class="truncate">Kinukuha ang GPS location...</span>
+                </div>
+                <span class="text-[10px] bg-rose-100 text-rose-600 px-2 py-0.5 rounded-full font-bold shrink-0">Live GPS</span>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-4 sm:p-6 mb-5 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop-in">
+                <div class="text-center sm:text-left">
+                    <h2 id="welcome-heading" class="text-lg sm:text-2xl font-bold text-rose-950">Hi Berto! Welcome to Love OS ❤️</h2>
+                    <p class="text-xs sm:text-sm text-rose-700 mt-1">Our private space since September 24, 2025. Real-time Cloud Synced!</p>
+                </div>
+                <button type="button" id="btn-miss-you-ping" class="cursor-pointer px-4 py-2.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white text-xs sm:text-sm font-semibold shadow-md active:scale-95 transition flex items-center gap-2 shrink-0">
+                    <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+                    <span>Send "I Miss You" Ping</span>
+                </button>
+            </div>
+
+            <!-- FOLDER NAVIGATION (Kapag pinili, tanging ang folder na 'yon lang ang lalabas) -->
+            <nav id="desktop-folders-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4 mb-5">
+                <button type="button" data-tab="letter" class="cursor-pointer relative app-folder-btn glass-card rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center gap-2 text-center group">
+                    <div class="w-12 h-12 rounded-2xl bg-pink-500 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition">
+                        <i data-lucide="mail-heart" class="w-6 h-6"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-bold text-rose-950">Love_Letters_Vault.doc</span>
+                    <span class="text-[11px] text-rose-500">Letters & Replies</span>
+                </button>
+
+                <button type="button" data-tab="chat" class="cursor-pointer relative app-folder-btn glass-card rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center gap-2 text-center group">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-rose-500 to-pink-500 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition">
+                        <i data-lucide="message-circle-heart" class="w-6 h-6"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-bold text-rose-950">Chat_Messenger.app</span>
+                    <span class="text-[11px] text-rose-500">Live Chat + Photo</span>
+                </button>
+
+                <button type="button" data-tab="vouchers" class="cursor-pointer relative app-folder-btn glass-card rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center gap-2 text-center group">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-400 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition">
+                        <i data-lucide="ticket" class="w-6 h-6"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-bold text-rose-950">Love_Vouchers.exe</span>
+                    <span class="text-[11px] text-rose-500">Sweet Coupons</span>
+                </button>
+
+                <button type="button" data-tab="timeline" class="cursor-pointer relative app-folder-btn glass-card rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center gap-2 text-center group">
+                    <div class="w-12 h-12 rounded-2xl bg-pink-400 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition">
+                        <i data-lucide="calendar-heart" class="w-6 h-6"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-bold text-rose-950">Our_Timeline.log</span>
+                    <span class="text-[11px] text-rose-500">Milestones</span>
+                </button>
+
+                <button type="button" data-tab="album" class="cursor-pointer relative app-folder-btn glass-card rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center gap-2 text-center group col-span-2 sm:col-span-1">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition">
+                        <i data-lucide="image" class="w-6 h-6"></i>
+                    </div>
+                    <span class="text-xs sm:text-sm font-bold text-rose-950">Love_Album</span>
+                    <span class="text-[11px] text-rose-500">Memory Folder</span>
+                </button>
+            </nav>
+
+            <!-- BACK TO FOLDERS HEADER (Lalabas lamang kapag may bukas na folder) -->
+            <div id="folder-active-header" class="hidden items-center justify-between mb-4 glass-panel px-5 py-3 rounded-2xl animate-pop-in">
+                <button type="button" id="btn-back-to-folders" class="cursor-pointer px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition flex items-center gap-2">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>← Bumalik sa mga Folder</span>
+                </button>
+                <span id="active-folder-title-label" class="text-xs font-bold text-rose-900">Folder View</span>
+            </div>
+
+            <!-- APP 1: VAULT -->
+            <section id="panel-letter" class="app-panel hidden glass-panel rounded-3xl p-5 sm:p-8 animate-pop-in space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-pink-200">
+                    <div class="flex items-center gap-2 text-rose-700 text-xs sm:text-sm font-mono">
+                        <i data-lucide="file-heart" class="w-4 h-4 text-rose-500"></i>
+                        <span>Love_Letters_Vault.doc</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <div class="inline-flex p-1 rounded-2xl bg-rose-100/80 border border-pink-200">
+                            <button type="button" id="subtab-letter-sunog" class="cursor-pointer px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-rose-500 text-white shadow-sm">Letter from Sunog ☀️</button>
+                            <button type="button" id="subtab-letter-berto" class="cursor-pointer px-3.5 py-1.5 rounded-xl text-xs font-bold transition text-rose-700 hover:text-rose-950">Letter from Berto 🐻</button>
+                        </div>
+                        
+                        <button type="button" id="btn-open-vault-history" class="cursor-pointer px-3.5 py-2 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold shadow-sm transition flex items-center gap-1.5 border border-pink-200">
+                            <i data-lucide="history" class="w-3.5 h-3.5"></i>
+                            <span>📜 Vault History</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-[#fffafc] rounded-2xl p-5 sm:p-8 border border-pink-200 shadow-inner">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                        <div>
+                            <h3 id="letter-salutation" class="font-romantic text-3xl sm:text-4xl text-rose-600 font-bold">Dear Berto,</h3>
+                            <span id="letter-updated-at" class="inline-block mt-1 text-[11px] text-rose-400 bg-rose-50 px-3 py-0.5 rounded-full border border-pink-100">Updated: September 24, 2025</span>
+                        </div>
+                        <div id="letter-permission-controls"></div>
+                    </div>
+
+                    <div id="main-letter-display" class="text-rose-950 text-sm sm:text-base leading-relaxed whitespace-pre-line min-h-[140px]"></div>
+
+                    <div id="main-letter-editor" class="hidden mt-4">
+                        <label id="letter-editor-label" class="block text-xs font-bold text-rose-600 mb-2">✍️ Edit your Love Letter:</label>
+                        <textarea id="main-letter-textarea" rows="7" class="w-full p-4 rounded-2xl border-2 border-pink-300 focus:border-rose-500 focus:outline-none text-sm sm:text-base text-rose-950 bg-white leading-relaxed" placeholder="Write your heartfelt message here..."></textarea>
+                        <div class="flex justify-end gap-2 mt-3">
+                            <button type="button" id="btn-cancel-letter" class="cursor-pointer px-4 py-2 rounded-xl bg-rose-100 text-rose-700 text-xs font-semibold">Cancel</button>
+                            <button type="button" id="btn-save-letter" class="cursor-pointer px-5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold shadow transition">Save & Publish Letter ❤️</button>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-dashed border-pink-200 flex flex-col items-end">
+                        <p class="text-xs text-rose-500 italic">Forever yours,</p>
+                        <p id="letter-signoff" class="font-romantic text-3xl text-rose-600 font-bold">Love, Sunog ☀️❤️</p>
+                    </div>
+                </div>
+
+                <div class="bg-white/80 rounded-3xl p-5 sm:p-6 border-2 border-pink-200">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
+                            <i data-lucide="message-square-heart" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-rose-950 text-base">Sweet Notes & Reactions Board 💌</h4>
+                            <p class="text-xs text-rose-600">Mag-iwan ng cute note o reaction tungkol sa sulat na ito!</p>
+                        </div>
+                    </div>
+
+                    <form id="form-letter-reply" class="mb-5">
+                        <textarea id="reply-textarea" rows="2" placeholder="Write a sweet reaction or note here... ❤️" class="w-full p-3.5 rounded-2xl bg-rose-50/50 border-2 border-pink-200 focus:border-rose-500 focus:outline-none text-sm text-rose-950 placeholder:text-rose-300 mb-2"></textarea>
+                        <div class="flex justify-end">
+                            <button type="submit" class="cursor-pointer px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white text-xs sm:text-sm font-bold shadow-sm active:scale-95 transition flex items-center gap-1.5">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                                <span id="reply-btn-text">Send Sweet Note</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="letter-replies-list" class="space-y-3 max-h-64 overflow-y-auto pr-1">
+                        <p class="text-xs text-center text-rose-400 py-4">Wala pang notes dito. Ikaw na ang mauna magsulat! 💕</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- APP 2: CHAT -->
+            <section id="panel-chat" class="app-panel hidden glass-panel rounded-3xl p-4 sm:p-6 animate-pop-in flex-col h-[560px] sm:h-[600px]">
+                <div class="flex items-center justify-between pb-3 mb-3 border-b border-pink-200">
+                    <div class="flex items-center gap-2.5">
+                        <div id="chat-partner-avatar-wrap" class="w-9 h-9 rounded-full bg-rose-100 flex items-center justify-center overflow-hidden">☀️</div>
+                        <div>
+                            <h3 id="chat-partner-title" class="font-bold text-rose-950 text-sm sm:text-base">Chat with Sunog ❤️</h3>
+                            <p class="text-[11px] text-emerald-600 font-medium flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                Connected in real-time
+                            </p>
+                        </div>
+                    </div>
+                    <span class="text-[11px] font-mono text-rose-400 hidden sm:inline">Chat_Messenger.app</span>
+                </div>
+
+                <div id="chat-messages-container" class="flex-grow overflow-y-auto space-y-3 p-2 sm:p-3 bg-white/55 rounded-2xl border border-pink-100 mb-3">
+                    <div class="text-center py-8 text-xs text-rose-400">Say hi to start your sweet conversation! 💕</div>
+                </div>
+
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-1">
+                    <button type="button" data-sticker="I love you so much! ❤️" class="sticker-btn cursor-pointer shrink-0 text-xs px-3 py-1 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-700 font-medium transition">❤️ I love you!</button>
+                    <button type="button" data-sticker="Miss na kita sobra 🥺💕" class="sticker-btn cursor-pointer shrink-0 text-xs px-3 py-1 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-700 font-medium transition">🥺 Miss na kita</button>
+                    <button type="button" data-sticker="Kumain ka na ba? 🍔✨" class="sticker-btn cursor-pointer shrink-0 text-xs px-3 py-1 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-700 font-medium transition">🍔 Kumain ka na?</button>
+                    <button type="button" data-sticker="Sending tight hugs! 🤗💖" class="sticker-btn cursor-pointer shrink-0 text-xs px-3 py-1 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-700 font-medium transition">🤗 Tight hug</button>
+                </div>
+
+                <form id="form-chat-send" class="flex items-center gap-2">
+                    <label class="cursor-pointer p-2.5 rounded-2xl bg-rose-100 hover:bg-rose-200 text-rose-600 transition flex items-center justify-center shrink-0" title="Magpadala ng Larawan">
+                        <i data-lucide="image-plus" class="w-5 h-5"></i>
+                        <input type="file" id="chat-image-file" accept="image/*" class="hidden">
+                    </label>
+                    <input type="text" id="chat-input" autocomplete="off" placeholder="Type a sweet message..." class="flex-grow py-3 px-4 rounded-2xl bg-white border-2 border-pink-200 focus:border-rose-500 focus:outline-none text-sm text-rose-950 placeholder:text-rose-300" />
+                    <button type="submit" class="cursor-pointer py-3 px-5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold text-sm shadow-md active:scale-95 transition flex items-center gap-1.5 shrink-0">
+                        <span>Send</span>
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                </form>
+            </section>
+
+            <!-- APP 3: VOUCHERS -->
+            <section id="panel-vouchers" class="app-panel hidden glass-panel rounded-3xl p-5 sm:p-8 animate-pop-in">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-pink-200">
+                    <div class="flex items-center gap-2 text-rose-700 text-xs sm:text-sm font-mono">
+                        <i data-lucide="gift" class="w-4 h-4 text-rose-500"></i>
+                        <span>Love_Vouchers.exe • Redeemable Coupons</span>
+                    </div>
+                    <span class="text-xs text-rose-500 font-medium">Tap a coupon to redeem & notify!</span>
+                </div>
+
+                <div id="vouchers-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6"></div>
+
+                <div class="bg-white/75 rounded-2xl p-4 border border-pink-200">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-rose-600 mb-2 flex items-center gap-1.5">
+                        <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+                        <span>Voucher Claim Activity Log</span>
+                    </h4>
+                    <div id="voucher-log-list" class="space-y-2 text-xs text-rose-800 max-h-36 overflow-y-auto">
+                        <p class="text-rose-400 italic">Wala pang na-redeem na voucher.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- APP 4: TIMELINE -->
+            <section id="panel-timeline" class="app-panel hidden glass-panel rounded-3xl p-5 sm:p-8 animate-pop-in">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-pink-200">
+                    <div class="flex items-center gap-2 text-rose-700 text-xs sm:text-sm font-mono">
+                        <i data-lucide="history" class="w-4 h-4 text-rose-500"></i>
+                        <span>Our_Timeline.log • Since 09.24.2025</span>
+                    </div>
+                    <button type="button" id="btn-toggle-memory" class="cursor-pointer px-3.5 py-1.5 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-sm transition flex items-center gap-1">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Add New Memory</span>
+                    </button>
+                </div>
+
+                <form id="add-memory-form" class="hidden bg-white/90 rounded-2xl p-4 sm:p-5 border-2 border-pink-200 mb-6 animate-pop-in">
+                    <h4 class="font-bold text-rose-950 text-sm mb-3">✨ Magdagdag ng Bagong Memory sa Timeline</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-rose-700 mb-1">Date (hal. Oct 24, 2025)</label>
+                            <input type="text" id="mem-date" required placeholder="e.g., December 25, 2025" class="w-full px-3.5 py-2 rounded-xl border border-pink-200 text-sm focus:border-rose-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-rose-700 mb-1">Memory Title</label>
+                            <input type="text" id="mem-title" required placeholder="e.g., First Coffee Date ☕" class="w-full px-3.5 py-2 rounded-xl border border-pink-200 text-sm focus:border-rose-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="block text-xs font-semibold text-rose-700 mb-1">Kwento / Description</label>
+                        <textarea id="mem-desc" rows="2" required placeholder="Anong nangyari sa araw na 'to?" class="w-full px-3.5 py-2 rounded-xl border border-pink-200 text-sm focus:border-rose-500 focus:outline-none"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" id="btn-cancel-memory" class="cursor-pointer px-4 py-2 rounded-xl bg-rose-100 text-rose-700 text-xs font-semibold">Cancel</button>
+                        <button type="submit" class="cursor-pointer px-5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow">Save Memory ❤️</button>
+                    </div>
+                </form>
+
+                <div id="timeline-items-container" class="space-y-4"></div>
+            </section>
+
+            <!-- APP 5: LOVE ALBUM -->
+            <section id="panel-album" class="app-panel hidden glass-panel rounded-3xl p-5 sm:p-8 animate-pop-in space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-pink-200">
+                    <div class="flex items-center gap-2 text-rose-700 text-xs sm:text-sm font-mono">
+                        <i data-lucide="image" class="w-4 h-4 text-rose-500"></i>
+                        <span>Love_Album • Shared Memory Photos</span>
+                    </div>
+                    <label class="cursor-pointer px-4 py-2.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white text-xs sm:text-sm font-bold shadow-md transition flex items-center gap-2">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        <span>Upload Memory Picture</span>
+                        <input type="file" id="album-image-file" accept="image/*" class="hidden">
+                    </label>
+                </div>
+
+                <div id="album-grid-container" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+                    <div class="col-span-full text-center py-12 text-xs text-rose-400">Wala pang naka-save na larawan sa album. Mag-upload na ng inyong unang memory! 📸</div>
+                </div>
+            </section>
+        </div>
+
+        <footer class="text-center py-4 text-xs text-rose-600/80 font-medium">
+            LOVE OS v3.0 • Exclusively for <strong>Berto 🐻</strong> & <strong>Sunog ☀️</strong> • 09.24.2025
+        </footer>
+    </div>
+
+    <!-- PROFILE / AVATAR CUSTOMIZER MODAL -->
+    <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop-in text-center space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-pink-200">
+                <h3 class="font-bold text-rose-950 text-base">Palitan ang Profile Picture</h3>
+                <button type="button" id="btn-close-profile-modal" class="cursor-pointer w-7 h-7 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold flex items-center justify-center transition">✕</button>
+            </div>
+            <p class="text-xs text-rose-600">I-upload o pumili ng larawan para sa kasalukuyang profile (<span id="modal-current-profile-name" class="font-bold">Berto</span>).</p>
+            
+            <div class="w-24 h-24 mx-auto rounded-full bg-rose-100 border-4 border-rose-300 flex items-center justify-center overflow-hidden shadow-inner" id="profile-preview-box">
+                <span class="text-3xl" id="profile-preview-icon">🐻</span>
+            </div>
+
+            <label class="cursor-pointer w-full py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition block shadow-sm">
+                <span>📂 Mag-upload ng Picture mula sa Device</span>
+                <input type="file" id="profile-avatar-file" accept="image/*" class="hidden">
+            </label>
+
+            <div class="pt-2 border-t border-pink-100 flex justify-between items-center text-xs">
+                <span class="text-rose-500">Gusto mo bang magpalit ng user?</span>
+                <button type="button" id="btn-switch-user-toggle" class="cursor-pointer px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold">Mag-login bilang iba</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VAULT HISTORY MODAL -->
+    <div id="vault-history-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-lg rounded-3xl p-6 shadow-2xl animate-pop-in max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-pink-200 mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">📜</span>
+                    <h3 class="font-bold text-rose-950 text-base sm:text-lg">Love Letter Vault History</h3>
+                </div>
+                <button type="button" id="btn-close-vault-history" class="cursor-pointer w-8 h-8 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold flex items-center justify-center transition">✕</button>
+            </div>
+            <p class="text-xs text-rose-600 mb-4">Lahat ng nakaraang bersyon at post ng mga sulat sa vault ay naka-save dito para pwede ninyong balikan.</p>
+            <div id="vault-history-list" class="flex-grow overflow-y-auto space-y-3 pr-1"></div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION BANNER (Toast) -->
+    <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden max-w-xs glass-panel rounded-2xl p-4 border-2 border-rose-400 shadow-xl animate-pop-in">
+        <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="bell" class="w-4 h-4"></i>
+            </div>
+            <div>
+                <h5 id="toast-title" class="text-xs font-bold text-rose-950">Love OS Notification</h5>
+                <p id="toast-message" class="text-xs text-rose-700 mt-0.5">May naganap na update!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOCAL & APP LOGIC -->
+    <script>
+        (function() {
+            const CORRECT_PASSCODE = "09242025";
+            let currentPass = "";
+            let activeRole = "";
+            let viewedLetterAuthor = "Sunog";
+            let isEditingOwnLetter = false;
+
+            const DEFAULT_LETTERS = {
+                Sunog: { content: "Hi Berto! ❤️\n\nGinawa ko ang Love OS v3.0 na ito para kahit kailan at kahit nasaan tayo, may sarili tayong sweet space kung saan pwede tayong mag-usap, mag-iwan ng sulat, at mag-claim ng love vouchers.\n\nSalamat sa pagiging pahinga at saya ko simula pa noong September 24, 2025. Sobrang mahal kita! 🥰", updatedAt: "September 24, 2025" },
+                Berto: { content: "Hi Sunog! ☀️❤️\n\nDito ko isusulat ang sarili kong love letter para sa'yo! (Mag-login bilang Berto para i-edit ang sulat na ito.)", updatedAt: "September 24, 2025" }
+            };
+
+            const DEFAULT_VOUCHERS = [
+                { id: "v1", icon: "🤗💋", title: "Unlimited Hugs & Kisses", desc: "Redeemable anytime kapag namimiss mo ang isa't isa.", redeemed: false, redeemedBy: "", redeemedAt: "" },
+                { id: "v2", icon: "🍔🧋", title: "Free Cravings & Food Date", desc: "Ikaw ang pipili kung saan tayo kakain o anong favorite snack mo!", redeemed: false, redeemedBy: "", redeemedAt: "" },
+                { id: "v3", icon: "🥺❤️", title: "Instant Lambing & Cuddle Pass", desc: "No tampo allowed! Automatic lambing session agad.", redeemed: false, redeemedBy: "", redeemedAt: "" },
+                { id: "v4", icon: "🎬🍿", title: "Movie Marathon + Massage", desc: "Cozy movie night kasama kita para mawala lahat ng pagod.", redeemed: false, redeemedBy: "", redeemedAt: "" }
+            ];
+
+            const DEFAULT_MEMORIES = [
+                { id: "m1", date: "September 24, 2025", title: "Our Special Beginning ❤️", desc: "Ang araw na nagsimula ang pinakamagandang chapter nating dalawa — Berto & Sunog.", author: "Sunog", createdAt: 1758672000000 },
+                { id: "m2", date: "Every Single Day", title: "Tawanan, Kulitan & Safe Space ✨", desc: "Kahit anong pagod sa araw, ikaw palagi ang pahinga at paboritong kausap ko.", author: "Sunog", createdAt: 1758758400000 }
+            ];
+
+            window.LoveStore = {
+                letters: JSON.parse(localStorage.getItem("loveos_letters")) || JSON.parse(JSON.stringify(DEFAULT_LETTERS)),
+                vaultHistory: JSON.parse(localStorage.getItem("loveos_vault_history")) || [
+                    { id: "vh_init_1", author: "Sunog", date: "September 24, 2025", content: DEFAULT_LETTERS.Sunog.content },
+                    { id: "vh_init_2", author: "Berto", date: "September 24, 2025", content: DEFAULT_LETTERS.Berto.content }
+                ],
+                replies: JSON.parse(localStorage.getItem("loveos_replies")) || [],
+                chat: JSON.parse(localStorage.getItem("loveos_chat")) || [
+                    { id: "welcome1", sender: "Sunog", text: "Welcome sa Love OS v3.0 natin, Berto! ❤️", timeString: "09:24 PM", timestamp: 1758672000000, liked: true }
+                ],
+                vouchers: JSON.parse(localStorage.getItem("loveos_vouchers")) || JSON.parse(JSON.stringify(DEFAULT_VOUCHERS)),
+                memories: JSON.parse(localStorage.getItem("loveos_memories")) || JSON.parse(JSON.stringify(DEFAULT_MEMORIES)),
+                album: JSON.parse(localStorage.getItem("loveos_album")) || [],
+                locations: JSON.parse(localStorage.getItem("loveos_locations")) || {},
+                avatars: JSON.parse(localStorage.getItem("loveos_avatars")) || { Berto: "🐻", Sunog: "☀️" },
+                cloudHandlers: null
+            };
+
+            function persistLocal() {
+                try {
+                    localStorage.setItem("loveos_letters", JSON.stringify(window.LoveStore.letters));
+                    localStorage.setItem("loveos_vault_history", JSON.stringify(window.LoveStore.vaultHistory));
+                    localStorage.setItem("loveos_replies", JSON.stringify(window.LoveStore.replies));
+                    localStorage.setItem("loveos_chat", JSON.stringify(window.LoveStore.chat));
+                    localStorage.setItem("loveos_vouchers", JSON.stringify(window.LoveStore.vouchers));
+                    localStorage.setItem("loveos_memories", JSON.stringify(window.LoveStore.memories));
+                    localStorage.setItem("loveos_album", JSON.stringify(window.LoveStore.album));
+                    localStorage.setItem("loveos_locations", JSON.stringify(window.LoveStore.locations));
+                    localStorage.setItem("loveos_avatars", JSON.stringify(window.LoveStore.avatars));
+                } catch (e) {}
+            }
+
+            function updateDots() {
+                for (let i = 0; i < 8; i++) {
+                    const dot = document.getElementById("dot-" + i);
+                    if (!dot) continue;
+                    if (i < currentPass.length) {
+                        dot.style.backgroundColor = "#f43f5e";
+                        dot.style.borderColor = "#f43f5e";
+                        dot.style.transform = "scale(1.25)";
+                    } else {
+                        dot.style.backgroundColor = "transparent";
+                        dot.style.borderColor = "#f9a8d4";
+                        dot.style.transform = "scale(1)";
+                    }
+                }
+            }
+
+            function resetStatusMessage() {
+                const statusEl = document.getElementById("passcode-status");
+                if (statusEl) {
+                    statusEl.textContent = "Hint: Our special date (MMDDYYYY)";
+                    statusEl.className = "text-xs text-rose-400 font-medium mb-4 min-h-[18px] transition-colors";
+                }
+            }
+
+            window.pressKey = function(num) {
+                const lockScreen = document.getElementById("lock-screen");
+                const passcodeStep = document.getElementById("passcode-step");
+                if (!lockScreen || lockScreen.classList.contains("hidden")) return;
+                if (!passcodeStep || passcodeStep.classList.contains("hidden")) return;
+
+                if (currentPass.length < 8) {
+                    currentPass += String(num);
+                    resetStatusMessage();
+                    updateDots();
+                    if (currentPass.length === 8) {
+                        setTimeout(verifyPasscode, 180);
+                    }
+                }
+            };
+
+            window.delPass = function() {
+                if (currentPass.length > 0) {
+                    currentPass = currentPass.slice(0, -1);
+                    resetStatusMessage();
+                    updateDots();
+                }
+            };
+
+            window.clearPass = function() {
+                currentPass = "";
+                resetStatusMessage();
+                updateDots();
+            };
+
+            function verifyPasscode() {
+                const lockCard = document.getElementById("lock-card");
+                const statusEl = document.getElementById("passcode-status");
+
+                if (currentPass === CORRECT_PASSCODE) {
+                    triggerHeartBurst({ clientX: window.innerWidth / 2, clientY: window.innerHeight / 2 });
+                    document.getElementById("passcode-step").classList.add("hidden");
+                    document.getElementById("identity-step").classList.remove("hidden");
+                } else {
+                    if (statusEl) {
+                        statusEl.textContent = "❌ Wrong passcode! Try again, love.";
+                        statusEl.className = "text-xs text-rose-600 font-bold mb-4 min-h-[18px] transition-colors";
+                    }
+                    if (lockCard) {
+                        lockCard.classList.remove("animate-shake");
+                        void lockCard.offsetWidth;
+                        lockCard.classList.add("animate-shake");
+                    }
+                    setTimeout(function() {
+                        currentPass = "";
+                        updateDots();
+                    }, 400);
+                }
+            }
+
+            window.selectUser = function(role) {
+                activeRole = role;
+                isEditingOwnLetter = false;
+                viewedLetterAuthor = role === "Berto" ? "Sunog" : "Berto";
+
+                updateHeaderAvatarUI();
+                document.getElementById("active-user-name").textContent = role;
+                document.getElementById("welcome-heading").textContent = "Hi " + role + "! Welcome to Love OS ❤️";
+                document.getElementById("reply-btn-text").textContent = "Send Note to " + (role === "Berto" ? "Sunog" : "Berto");
+
+                window.closeAllFolders();
+                window.renderAllDesktopApps();
+                initLocationTracking();
+
+                const lockScreen = document.getElementById("lock-screen");
+                const dashboard = document.getElementById("dashboard-screen");
+                lockScreen.classList.add("hidden");
+                dashboard.classList.remove("hidden");
+                dashboard.classList.add("flex");
+
+                if (window.lucide) window.lucide.createIcons();
+            };
+
+            function updateHeaderAvatarUI() {
+                const avatarVal = window.LoveStore.avatars[activeRole] || (activeRole === "Berto" ? "🐻" : "☀️");
+                const headerWrap = document.getElementById("header-user-avatar");
+                if (headerWrap) {
+                    if (avatarVal.startsWith("data:image")) {
+                        headerWrap.innerHTML = '<img src="' + avatarVal + '" class="w-full h-full object-cover" />';
+                    } else {
+                        headerWrap.innerHTML = '<span class="text-sm">' + avatarVal + '</span>';
+                    }
+                }
+
+                const partner = activeRole === "Berto" ? "Sunog" : "Berto";
+                const partnerAvatar = window.LoveStore.avatars[partner] || (partner === "Berto" ? "🐻" : "☀️");
+                const chatWrap = document.getElementById("chat-partner-avatar-wrap");
+                if (chatWrap) {
+                    if (partnerAvatar.startsWith("data:image")) {
+                        chatWrap.innerHTML = '<img src="' + partnerAvatar + '" class="w-full h-full object-cover" />';
+                    } else {
+                        chatWrap.innerHTML = '<span class="text-sm">' + partnerAvatar + '</span>';
+                    }
+                }
+                const titleEl = document.getElementById("chat-partner-title");
+                if (titleEl) {
+                    titleEl.textContent = "Chat with " + partner + " ❤️";
+                }
+            }
+
+            // CLEAN FOLDER SWITCHING VIEW
+            window.openFolder = function(tabName) {
+                const foldersGrid = document.getElementById("desktop-folders-grid");
+                const activeHeader = document.getElementById("folder-active-header");
+                const folderTitle = document.getElementById("active-folder-title-label");
+
+                if (foldersGrid) foldersGrid.classList.add("hidden");
+                if (activeHeader) {
+                    activeHeader.classList.remove("hidden");
+                    activeHeader.classList.add("flex");
+                }
+
+                const titles = {
+                    letter: "Love_Letters_Vault.doc",
+                    chat: "Chat_Messenger.app",
+                    vouchers: "Love_Vouchers.exe",
+                    timeline: "Our_Timeline.log",
+                    album: "Love_Album"
+                };
+                if (folderTitle) folderTitle.textContent = "📂 Bukas na Folder: " + (titles[tabName] || tabName);
+
+                document.querySelectorAll(".app-panel").forEach(function(p) {
+                    p.classList.add("hidden");
+                    p.classList.remove("flex");
+                });
+
+                const targetPanel = document.getElementById("panel-" + tabName);
+                if (targetPanel) {
+                    targetPanel.classList.remove("hidden");
+                    if (tabName === "chat" || tabName === "album") {
+                        targetPanel.classList.add("flex");
+                        if (tabName === "chat") {
+                            const chatBox = document.getElementById("chat-messages-container");
+                            if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+                        }
+                    }
+                }
+                if (window.lucide) window.lucide.createIcons();
+            };
+
+            window.closeAllFolders = function() {
+                const foldersGrid = document.getElementById("desktop-folders-grid");
+                const activeHeader = document.getElementById("folder-active-header");
+
+                if (foldersGrid) foldersGrid.classList.remove("hidden");
+                if (activeHeader) {
+                    activeHeader.classList.add("hidden");
+                    activeHeader.classList.remove("flex");
+                }
+
+                document.querySelectorAll(".app-panel").forEach(function(p) {
+                    p.classList.add("hidden");
+                    p.classList.remove("flex");
+                });
+            };
+
+            function initLocationTracking() {
+                if (!navigator.geolocation) return;
+                const updatePos = () => {
+                    navigator.geolocation.getCurrentPosition((pos) => {
+                        const lat = pos.coords.latitude;
+                        const lng = pos.coords.longitude;
+                        const locData = {
+                            user: activeRole,
+                            lat: lat,
+                            lng: lng,
+                            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                        };
+                        window.LoveStore.locations[activeRole] = locData;
+                        persistLocal();
+                        renderLocationStatusText();
+
+                        if (window.LoveStore.cloudHandlers && window.LoveStore.cloudHandlers.updateLocation) {
+                            window.LoveStore.cloudHandlers.updateLocation(locData);
+                        }
+                    }, null, { enableHighAccuracy: true });
+                };
+                updatePos();
+                setInterval(updatePos, 30000);
+            }
+
+            window.renderLocationStatusText = function() {
+                const partner = activeRole === "Berto" ? "Sunog" : "Berto";
+                const partnerLoc = window.LoveStore.locations[partner];
+                const myLoc = window.LoveStore.locations[activeRole];
+                const statusEl = document.getElementById("header-location-status");
+                if (!statusEl) return;
+
+                if (partnerLoc) {
+                    statusEl.innerHTML = `Si <strong>${partner}</strong> ay nasa GPS (${partnerLoc.lat.toFixed(3)}, ${partnerLoc.lng.toFixed(3)}) <span class="text-[10px] text-rose-400">(${partnerLoc.time})</span>`;
+                } else if (myLoc) {
+                    statusEl.innerHTML = `Lokasyon Mo: (${myLoc.lat.toFixed(3)}, ${myLoc.lng.toFixed(3)}) • Naghihintay sa GPS ni ${partner}...`;
+                } else {
+                    statusEl.textContent = "Kinukuha ang kasalukuyang lokasyon...";
+                }
+            };
+
+            window.lockSystem = function() {
+                currentPass = "";
+                activeRole = "";
+                isEditingOwnLetter = false;
+                updateDots();
+                resetStatusMessage();
+
+                document.getElementById("dashboard-screen").classList.add("hidden");
+                document.getElementById("dashboard-screen").classList.remove("flex");
+                document.getElementById("identity-step").classList.add("hidden");
+                document.getElementById("passcode-step").classList.remove("hidden");
+                document.getElementById("lock-screen").classList.remove("hidden");
+            };
+
+            window.getActiveRole = function() { return activeRole; };
+
+            window.switchLetterAuthorTab = function(author) {
+                viewedLetterAuthor = author;
+                isEditingOwnLetter = false;
+
+                const btnSunog = document.getElementById("subtab-letter-sunog");
+                const btnBerto = document.getElementById("subtab-letter-berto");
+
+                if (author === "Sunog") {
+                    btnSunog.className = "cursor-pointer px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-rose-500 text-white shadow-sm";
+                    btnBerto.className = "cursor-pointer px-3.5 py-1.5 rounded-xl text-xs font-bold transition text-rose-700 hover:text-rose-950";
+                } else {
+                    btnBerto.className = "cursor-pointer px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-rose-500 text-white shadow-sm";
+                    btnSunog.className = "cursor-pointer px-3.5 py-1.5 rounded-xl text-xs font-bold transition text-rose-700 hover:text-rose-950";
+                }
+                renderLetterView();
+            };
+
+            function renderLetterView() {
+                const isSunogLetter = viewedLetterAuthor === "Sunog";
+                const letterObj = window.LoveStore.letters[viewedLetterAuthor] || DEFAULT_LETTERS[viewedLetterAuthor];
+                const isOwner = activeRole === viewedLetterAuthor;
+
+                document.getElementById("letter-salutation").textContent = isSunogLetter ? "Dear Berto," : "Dear Sunog,";
+                document.getElementById("letter-signoff").textContent = isSunogLetter ? "Love, Sunog ☀️❤️" : "Love, Berto 🐻❤️";
+                document.getElementById("letter-updated-at").textContent = "Updated: " + (letterObj.updatedAt || "09.24.2025");
+
+                const displayEl = document.getElementById("main-letter-display");
+                const editorEl = document.getElementById("main-letter-editor");
+                const controlsEl = document.getElementById("letter-permission-controls");
+
+                displayEl.textContent = letterObj.content || "";
+
+                if (isOwner) {
+                    controlsEl.innerHTML = '<button type="button" id="btn-edit-own-letter" class="cursor-pointer text-xs px-3.5 py-1.5 rounded-full bg-rose-500 hover:bg-rose-600 text-white font-semibold shadow-sm transition flex items-center gap-1.5"><i data-lucide="pen-line" class="w-3.5 h-3.5"></i><span>Edit My Letter</span></button>';
+                    const editBtn = document.getElementById("btn-edit-own-letter");
+                    if (editBtn) {
+                        editBtn.addEventListener("click", function() {
+                            if (activeRole !== viewedLetterAuthor) return;
+                            isEditingOwnLetter = true;
+                            document.getElementById("letter-editor-label").textContent = "✍️ Editing " + activeRole + "'s Love Letter:";
+                            document.getElementById("main-letter-textarea").value = letterObj.content || "";
+                            displayEl.classList.add("hidden");
+                            editorEl.classList.remove("hidden");
+                        });
+                    }
+                } else {
+                    isEditingOwnLetter = false;
+                    displayEl.classList.remove("hidden");
+                    editorEl.classList.add("hidden");
+                    controlsEl.innerHTML = '<span class="inline-flex items-center gap-1.5 text-xs px-3.5 py-1.5 rounded-full bg-pink-100 text-rose-700 font-semibold border border-pink-200"><i data-lucide="lock" class="w-3.5 h-3.5 text-rose-500"></i><span>Read-Only • Written by ' + viewedLetterAuthor + '</span></span>';
+                }
+
+                const repliesList = document.getElementById("letter-replies-list");
+                const replies = window.LoveStore.replies || [];
+                if (replies.length === 0) {
+                    repliesList.innerHTML = '<p class="text-xs text-center text-rose-400 py-4">Wala pang notes dito. Ikaw na ang mauna magsulat! 💕</p>';
+                } else {
+                    repliesList.innerHTML = replies.map(function(r) {
+                        return '<div class="p-3.5 rounded-2xl bg-rose-50/80 border border-pink-200">' +
+                            '<div class="flex justify-between items-center mb-1">' +
+                            '<span class="text-xs font-bold text-rose-800">💌 ' + escapeHTML(r.author) + '</span>' +
+                            '<span class="text-[10px] text-rose-400">' + escapeHTML(r.timeString || "") + '</span>' +
+                            '</div>' +
+                            '<p class="text-xs sm:text-sm text-rose-950 whitespace-pre-line">' + escapeHTML(r.text) + '</p>' +
+                            '</div>';
+                    }).join("");
+                }
+
+                if (window.lucide) window.lucide.createIcons();
+            }
+
+            function renderVaultHistoryModal() {
+                const listContainer = document.getElementById("vault-history-list");
+                if (!listContainer) return;
+                const historyArr = window.LoveStore.vaultHistory || [];
+                listContainer.innerHTML = historyArr.map(function(item) {
+                    return '<div class="glass-card rounded-2xl p-4 border-l-4 border-l-rose-500 bg-white/90">' +
+                        '<div class="flex justify-between items-center mb-1.5">' +
+                        '<span class="text-xs font-bold text-rose-900">' + escapeHTML(item.author) + '\'s Letter Post</span>' +
+                        '<span class="text-[11px] text-rose-400 font-medium">📅 ' + escapeHTML(item.date) + '</span>' +
+                        '</div>' +
+                        '<p class="text-xs sm:text-sm text-rose-950 whitespace-pre-line leading-relaxed bg-rose-50/50 p-3 rounded-xl border border-pink-100">' + escapeHTML(item.content) + '</p>' +
+                        '</div>';
+                }).join("");
+            }
+
+            window.renderChatView = function() {
+                const container = document.getElementById("chat-messages-container");
+                if (!container) return;
+                const messages = window.LoveStore.chat || [];
+
+                if (messages.length === 0) {
+                    container.innerHTML = '<div class="text-center py-8 text-xs text-rose-400">Say hi to start your sweet conversation! 💕</div>';
+                    return;
+                }
+
+                container.innerHTML = messages.map(function(m) {
+                    const isMe = m.sender === activeRole;
+                    const avatarVal = window.LoveStore.avatars[m.sender] || (m.sender === "Berto" ? "🐻" : "☀️");
+                    const alignClass = isMe ? "justify-end" : "justify-start";
+                    const bubbleClass = isMe
+                        ? "bg-gradient-to-r from-rose-500 to-pink-500 text-white rounded-2xl rounded-br-sm"
+                        : "bg-white text-rose-950 border border-pink-200 rounded-2xl rounded-bl-sm";
+
+                    let contentHTML = '<p class="text-xs sm:text-sm leading-relaxed break-words">' + escapeHTML(m.text) + '</p>';
+                    if (m.image) {
+                        contentHTML = '<img src="' + m.image + '" class="rounded-xl max-h-48 object-cover mb-1.5 w-full shadow-sm" />' + contentHTML;
+                    }
+
+                    let avatarHTML = avatarVal.startsWith("data:image") 
+                        ? '<img src="' + avatarVal + '" class="w-7 h-7 rounded-full object-cover mb-1 shadow-sm" />' 
+                        : '<span class="text-lg mb-1">' + avatarVal + '</span>';
+
+                    return '<div class="flex ' + alignClass + ' items-end gap-2">' +
+                        (!isMe ? avatarHTML : '') +
+                        '<div class="max-w-[78%]">' +
+                        '<div class="px-4 py-2.5 shadow-sm ' + bubbleClass + '">' +
+                        contentHTML +
+                        '</div>' +
+                        '<div class="flex items-center ' + (isMe ? 'justify-end' : 'justify-start') + ' gap-2 mt-1 px-1">' +
+                        '<span class="text-[10px] text-rose-400">' + escapeHTML(m.sender) + ' • ' + escapeHTML(m.timeString || "") + '</span>' +
+                        '<button type="button" data-like-id="' + escapeHTML(m.id) + '" class="like-msg-btn cursor-pointer text-xs hover:scale-125 transition">' + (m.liked ? '❤️' : '🤍') + '</button>' +
+                        '</div>' +
+                        '</div>' +
+                        (isMe ? avatarHTML : '') +
+                        '</div>';
+                }).join("");
+
+                container.scrollTop = container.scrollHeight;
+
+                container.querySelectorAll(".like-msg-btn").forEach(function(btn) {
+                    btn.addEventListener("click", function() {
+                        const msgId = btn.getAttribute("data-like-id");
+                        const msg = window.LoveStore.chat.find(function(x) { return x.id === msgId; });
+                        if (msg) {
+                            msg.liked = !msg.liked;
+                            persistLocal();
+                            window.renderChatView();
+                            if (window.LoveStore.cloudHandlers && window.LoveStore.cloudHandlers.toggleLike) {
+                                window.LoveStore.cloudHandlers.toggleLike(msgId, msg.liked);
+                            }
+                        }
+                    });
+                });
+            }
+
+            window.renderVouchersView = function() {
+                const grid = document.getElementById("vouchers-grid");
+                const logList = document.getElementById("voucher-log-list");
+                if (!grid || !logList) return;
+
+                const vouchers = window.LoveStore.vouchers || [];
+                const claimedLogs = [];
+
+                grid.innerHTML = vouchers.map(function(v) {
+                    if (v.redeemed) claimedLogs.push(v);
+                    return '<div class="glass-card rounded-2xl p-5 border-2 border-dashed ' + (v.redeemed ? 'border-emerald-300 bg-emerald-50/40' : 'border-rose-300') + ' flex flex-col justify-between">' +
+                        '<div>' +
+                        '<div class="flex justify-between items-start mb-2">' +
+                        '<span class="text-2xl">' + escapeHTML(v.icon) + '</span>' +
+                        '<span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ' + (v.redeemed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-600') + '">' + (v.redeemed ? 'Redeemed' : 'Available') + '</span>' +
+                        '</div>' +
+                        '<h4 class="font-bold text-base sm:text-lg text-rose-950">' + escapeHTML(v.title) + '</h4>' +
+                        '<p class="text-xs text-rose-700 mt-1">' + escapeHTML(v.desc) + '</p>' +
+                        '</div>' +
+                        '<div class="mt-4">' +
+                        (v.redeemed
+                            ? '<div class="flex items-center justify-between gap-2"><span class="text-[11px] text-emerald-700 font-semibold">Claimed by ' + escapeHTML(v.redeemedBy) + '</span><button type="button" data-reset-v="' + escapeHTML(v.id) + '" class="reset-voucher-btn cursor-pointer px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold">Refill</button></div>'
+                            : '<button type="button" data-claim-v="' + escapeHTML(v.id) + '" class="claim-voucher-btn cursor-pointer w-full py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold transition shadow-sm">Claim Voucher</button>') +
+                        '</div>' +
+                        '</div>';
+                }).join("");
+
+                if (claimedLogs.length === 0) {
+                    logList.innerHTML = '<p class="text-rose-400 italic">Wala pang na-redeem na voucher.</p>';
+                } else {
+                    logList.innerHTML = claimedLogs.map(function(c) {
+                        return '<div class="flex items-center justify-between bg-rose-50 px-3 py-2 rounded-xl border border-pink-100">' +
+                            '<span>🎟️ <strong>' + escapeHTML(c.redeemedBy) + '</strong> claimed <strong>' + escapeHTML(c.title) + '</strong></span>' +
+                            '<span class="text-[10px] text-rose-400">' + escapeHTML(c.redeemedAt || "") + '</span>' +
+                            '</div>';
+                    }).join("");
+                }
+
+                grid.querySelectorAll(".claim-voucher-btn").forEach(function(btn) {
+                    btn.addEventListener("click", function() {
+                        const vid = btn.getAttribute("data-claim-v");
+                        const item = window.LoveStore.vouchers.find(function(x) { return x.id === vid; });
+                        if (item) {
+                            const now = new Date();
+                            const timeStr = now.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                            item.redeemed = true;
+                            item.redeemedBy = activeRole;
+                            item.redeemedAt = timeStr;
+                            persistLocal();
+                            window.renderVouchersView();
+                            
+                            showToast("🎟️ Voucher Claimed!", activeRole + " claimed \"" + item.title + "\"!");
+                            sendSystemNotification("🎟️ *VOUCHER CLAIMED!* Ni-redeem ni " + activeRole + " ang \"" + item.title + "\"!");
+
+                            if (window.LoveStore.cloudHandlers && window.LoveStore.cloudHandlers.updateVoucher) {
+                                window.LoveStore.cloudHandlers.updateVoucher(item);
+                            }
+                        }
+                    });
+                });
+
+                grid.querySelectorAll(".reset-voucher-btn").forEach(function(btn) {
+                    btn.addEventListener("click", function() {
+                        const vid = btn.getAttribute("data-reset-v");
+                        const item = window.LoveStore.vouchers.find(function(x) { return x.id === vid; });
+                        if (item) {
+                            item.redeemed = false;
+                            item.redeemedBy = "";
+                            item.redeemedAt = "";
+                            persistLocal();
+                            window.renderVouchersView();
+                            showToast("Voucher Refilled! ✨", "Available na ulit ang voucher!");
+                            if (window.LoveStore.cloudHandlers && window.LoveStore.cloudHandlers.updateVoucher) {
+                                window.LoveStore.cloudHandlers.updateVoucher(item);
+                            }
+                        }
+                    });
+                });
+            }
+
+            window.renderTimelineView = function() {
+                const container = document.getElementById("timeline-items-container");
+                if (!container) return;
+                const memories = window.LoveStore.memories || [];
+                container.innerHTML = memories.map(function(m) {
+                    return '<div class="glass-card rounded-2xl p-4 sm:p-5 border-l-4 border-l-rose-500">' +
+                        '<div class="flex flex-wrap items-center justify-between gap-2 mb-1">' +
+                        '<span class="text-xs font-bold text-rose-600 bg-rose-100 px-2.5 py-0.5 rounded-full">' + escapeHTML(m.date) + '</span>' +
+                        '<span class="text-[11px] text-rose-400">Added by ' + escapeHTML(m.author || "Sunog") + '</span>' +
+                        '</div>' +
+                        '<h4 class="font-bold text-base text-rose-950 mt-1">' + escapeHTML(m.title) + '</h4>' +
+                        '<p class="text-xs sm:text-sm text-rose-800 mt-1 leading-relaxed">' + escapeHTML(m.desc) + '</p>' +
+                        '</div>';
+                }).join("");
+            }
+
+            window.renderAlbumView = function() {
+                const grid = document.getElementById("album-grid-container");
+                if (!grid) return;
+                const album = window.LoveStore.album || [];
+
+                if (album.length === 0) {
+                    grid.innerHTML = '<div class="col-span-full text-center py-12 text-xs text-rose-400">Wala pang naka-save na larawan sa album. Mag-upload na ng inyong unang memory! 📸</div>';
+                    return;
+                }
+
+                grid.innerHTML = album.map(function(item) {
+                    return '<div class="glass-card rounded-2xl p-2.5 border border-pink-200 flex flex-col justify-between shadow-sm animate-pop-in">' +
+                        '<img src="' + item.image + '" class="w-full h-36 sm:h-44 object-cover rounded-xl shadow-inner mb-2" />' +
+                        '<div class="flex justify-between items-center text-[11px] text-rose-600 px-1">' +
+                        '<span>📸 <strong>' + escapeHTML(item.author) + '</strong></span>' +
+                        '<span class="text-[10px] text-rose-400">' + escapeHTML(item.timeStr || "") + '</span>' +
+                        '</div>' +
+                        '</div>';
+                }).join("");
+            };
+
+            window.renderAllDesktopApps = function() {
+                window.switchLetterAuthorTab(viewedLetterAuthor);
+                window.renderChatView();
+                window.renderVouchersView();
+                window.renderTimelineView();
+                window.renderAlbumView();
+                window.renderLocationStatusText();
+            };
+
+            function sendSystemNotification(text) {
+                if (!text) return;
+                const now = new Date();
+                const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const msgObj = {
+                    id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                    sender: activeRole || "System",
+                    text: text,
+                    image: null,
+                    timestamp: Date.now(),
+                    timeString: timeString,
+                    liked: false
+                };
+                window.LoveStore.chat.push(msgObj);
+                persistLocal();
+                window.renderChatView();
+                if (window.LoveStore.cloudHandlers && window.LoveStore.cloudHandlers.addChat) {
+                    window.LoveStore.cloudHandlers.addChat(msgObj);
+                }
+            }
+
+            function sendChatMessage(text, imageUrl) {
+                if (!text && !imageUrl) return;
+                const now = new Date();
+                const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const msgObj = {
+                    id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                    sender: activeRole || "Sunog",
+                    text: text ? text.trim() : "Nagpadala ng larawan 📸",
+                    image: imageUrl || null,
+                    timestamp: Date.now(),
+                    timeString: timeString,
+                    liked: false
+                };
+
+                window.LoveStore.chat.push(msgObj);
+                persistLocal();
+                window.renderChatView();
+
+                showToast("💬 Bagong Mensahe", activeRole + ": " + (text || "Nagpadala ng larawan"));
+
+                if (window.LoveStore.cloudHandlers && window.LoveStore.cloudHandlers.addChat) {
+                    window.LoveStore.cloudHandlers.addChat(msgObj);
+                }
+            }
+
+            document.addEventListener("DOMContentLoaded", function() {
+                document.querySelectorAll("#keypad-grid [data-key]").forEach(function(btn) {
+                    btn.addEventListener("click", function(e) {
+                        e.preventDefault();
+                        window.pressKey(btn.getAttribute("data-key"));
+                    });
+                });
+
+                const clearBtn = document.querySelector('#keypad-grid [data-action="clear"]');
+                if (clearBtn) clearBtn.addEventListener("click", function(e) { e.preventDefault(); window.clearPass(); });
+
+                const backBtn = document.querySelector('#keypad-grid [data-action="back"]');
+                if (backBtn) backBtn.addEventListener("click", function(e) { e.preventDefault(); window.delPass(); });
+
+                document.addEventListener("keydown", function(e) {
+                    const lockScreen = document.getElementById("lock-screen");
+                    if (!lockScreen || lockScreen.classList.contains("hidden")) return;
+                    if (e.key >= "0" && e.key <= "9") window.pressKey(e.key);
+                    else if (e.key === "Backspace") window.delPass();
+                    else if (e.key === "Escape") window.clearPass();
+                });
+
+                document.getElementById("btn-select-berto").addEventListener("click", function() { window.selectUser("Berto"); });
+                document.getElementById("btn-select-sunog").addEventListener("click", function() { window.selectUser("Sunog"); });
+
+                document.getElementById("btn-lock-system").addEventListener("click", window.lockSystem);
+                
+                document.querySelectorAll(".app-folder-btn[data-tab]").forEach(function(folderBtn) {
+                    folderBtn.addEventListener("click", function() {
+                        window.openFolder(folderBtn.getAttribute("data-tab"));
+                    });
+                });
+
+                document.getElementById("btn-back-to-folders").addEventListener("click", function() {
+                    window.closeAllFolders();
+                });
+
+                document.getElementById("btn-open-profile-modal").addEventListener("click", function() {
+                    document.getElementById("modal-current-profile-name").textContent = activeRole;
+                    const avatarVal = window.LoveStore.avatars[activeRole] || (activeRole === "Berto" ? "🐻" : "☀️");
+                    const previewBox = document.getElementById("profile-preview-box");
+                    if (avatarVal.startsWith("data:image")) {
+                        previewBox.innerHTML = '<img src="' + avatarVal + '" class="w-full h-full object-cover" />';
+                    } else {
+                        previewBox.innerHTML = '<span class="text-3xl">' + avatarVal + '</span>';
+                    }
+                    document.getElementById("profile-modal").classList.remove("hidden");
+                });
+                document.getElementById("btn-close-profile-modal").addEventListener("click", function() {
+                    document.getElementById("profile-modal").classList.add("hidden");
+                });
+                document.getElementById("btn-switch-user-toggle").addEventListener("click", function() {
+                    document.getElementById("profile-modal").classList.add("hidden");
+                    window.lockSystem();
+                });
+
+                document.getElementById("profile-avatar-file").addEventListener("change", function(e) {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        const base64Img = evt.target.result;
+                        window.LoveStore.avatars[activeRole] = base64Img;
+                        persistLocal();
+                        updateHeaderAvatarUI();
+                        document.getElementById("profile-modal").classList.add("hidden");
+                        showToast("Profile Updated! ✨", "Matagumpay na napalitan ang iyong profile picture!");
+                    };
+                    reader.readAsDataURL(file);
+                });
+
+                document.getElementById("btn-miss-you-ping").addEventListener("click", function(e) {
+                    triggerHeartBurst(e);
+                    const partner = activeRole === "Berto" ? "Sunog" : "Berto";
+                    sendChatMessage("💖 *LOVE PING!* " + activeRole + " misses " + partner + " so much right now! 🥺❤️");
+                    showToast("Love Ping Sent! 💖", "Na-send na kay " + partner + " ang \"I Miss You\" ping mo!");
+                });
+
+                document.getElementById("subtab-letter-sunog").addEventListener("click", function() { window.switchLetterAuthorTab("Sunog"); });
+                document.getElementById("subtab-letter-berto").addEventListener("click", function() { window.switchLetterAuthorTab("Berto"); });
+
+                document.getElementById("btn-open-vault-history").addEventListener("click", function() {
+                    renderVaultHistoryModal();
+                    document.getElementById("vault-history-modal").classList.remove("hidden");
+                });
+                document.getElementById("btn-close-vault-history").addEventListener("click", function() {
+                    document.getElementById("vault-history-modal").classList.add("hidden");
+                });
+
+                document.getElementById("btn-cancel-letter").addEventListener("click", function() {
+                    isEditingOwnLetter = false;
+                    document.getElementById("main-letter-display").classList.remove("hidden");
+                    document.getElementById("main-letter-editor").classList.add("hidden");
+                });
+
+                document.getElementById("btn-save-letter").addEventListener("click", function() {
+                    if (activeRole !== viewedLetterAuthor) return;
+                    const newContent = document.getElementById("main-letter-textarea").value.trim();
+                    if (!newContent) return;
+
+                    const now = new Date();
+                    const dateStr = now.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                    window.LoveStore.letters[activeRole] = {
+                        content: newContent,
+                        updatedAt: dateStr
+                    };
+
+                    window.LoveStore.vaultHistory.unshift({
+                        id: "vh_" + Date.now(),
+                        author: activeRole,
+                        date: dateStr,
+                        content: newContent
+                    });
+
+                    persistLocal();
+
+                    isEditingOwnLetter = false;
+                    document.getElementById("main-letter-display").classList.remove("hidden");
+                    document.getElementById("main-letter-editor").classList.add("hidden");
+                    renderLetterView();
+
+                    showToast("💌 Bagong Sulat!", activeRole + " updated their love letter!");
+                    sendSystemNotification("💌 *LETTER UPDATED!* Nag-update ng love letter si " + activeRole + " sa Vault!");
+
+                    if (window.LoveStore.cloudHandlers && window.LoveStore.cloudHandlers.saveLetter) {
+                        window.LoveStore.cloudHandlers.saveLetter(activeRole, window.LoveStore.letters[activeRole]);
+                    }
+                });
+
+                document.getElementById("form-letter-reply").addEventListener("submit", function(e) {
+                    e.preventDefault();
+                    const textarea = document.getElementById("reply-textarea");
+                    const text = textarea.value.trim();
+                    if (!text) return;
+
+                    textarea.value = "";
+                    const now = new Date();
+                    const timeString = now.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' • ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                    const replyObj = {
+                        id: "rep_" + Date.now(),
+                        author: activeRole,
+                        text: text,
+                        timestamp: Date.now(),
+                        timeString: timeString
+                    };
+
+                    window.LoveStore.replies.unshift(replyObj);
+                    persistLocal();
+                    renderLetterView();
+                    showToast("Sweet Note Posted! 💌", "Naka-post na ang note mo sa board!");
+
+                    if (window.LoveStore.cloudHandlers && window.LoveStore.cloudHandlers.addReply) {
+                        window.LoveStore.cloudHandlers.addReply(replyObj);
+                    }
+                });
+
+                document.getElementById("form-chat-send").addEventListener("submit", function(e) {
+                    e.preventDefault();
+                    const input = document.getElementById("chat-input");
+                    if (input.value.trim()) {
+                        sendChatMessage(input.value);
+                        input.value = "";
+                    }
+                });
+
+                document.getElementById("chat-image-file").addEventListener("change", function(e) {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        sendChatMessage("Nagpadala ng larawan 📸", evt.target.result);
+                        showToast("📸 Photo Shared!", activeRole + " sent a photo in chat!");
+                    };
+                    reader.readAsDataURL(file);
+                    e.target.value = "";
+                });
+
+                document.getElementById("album-image-file").addEventListener("change", function(e) {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        const now = new Date();
+                        const timeStr = now.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        const itemObj = {
+                            id: "alb_" + Date.now(),
+                            author: activeRole,
+                            image: evt.target.result,
+                            timeStr: timeStr,
+                            createdAt: Date.now()
+                        };
+                        window.LoveStore.album.unshift(itemObj);
+                        persistLocal();
+                        renderAlbumView();
+                        
+                        showToast("🖼️ Memory Saved to Album!", activeRole + " uploaded a memory photo!");
+                        sendSystemNotification("🖼️ *NEW ALBUM PHOTO!* Nag-upload ng memory picture si " + activeRole + " sa Love Album!");
+
+                        if (window.LoveStore.cloudHandlers && window.LoveStore.cloudHandlers.addAlbumPhoto) {
+                            window.LoveStore.cloudHandlers.addAlbumPhoto(itemObj);
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                    e.target.value = "";
+                });
+
+                document.querySelectorAll(".sticker-btn[data-sticker]").forEach(function(btn) {
+                    btn.addEventListener("click", function() {
+                        sendChatMessage(btn.getAttribute("data-sticker"));
+                    });
+                });
+
+                document.getElementById("btn-toggle-memory").addEventListener("click", function() {
+                    document.getElementById("add-memory-form").classList.toggle("hidden");
+                });
+                document.getElementById("btn-cancel-memory").addEventListener("click", function() {
+                    document.getElementById("add-memory-form").classList.add("hidden");
+                });
+                document.getElementById("add-memory-form").addEventListener("submit", function(e) {
+                    e.preventDefault();
+                    const dateVal = document.getElementById("mem-date").value.trim();
+                    const titleVal = document.getElementById("mem-title").value.trim();
+                    const descVal = document.getElementById("mem-desc").value.trim();
+                    if (!dateVal || !titleVal || !descVal) return;
+
+                    const memObj = {
+                        id: "mem_" + Date.now(),
+                        date: dateVal,
+                        title: titleVal,
+                        desc: descVal,
+                        author: activeRole,
+                        createdAt: Date.now()
+                    };
+
+                    window.LoveStore.memories.push(memObj);
+                    persistLocal();
+                    renderTimelineView();
+
+                    document.getElementById("mem-date").value = "";
+                    document.getElementById("mem-title").value = "";
+                    document.getElementById("mem-desc").value = "";
+                    document.getElementById("add-memory-form").classList.add("hidden");
+                    
+                    showToast("✨ Timeline Updated", activeRole + " added a new milestone!");
+                    sendSystemNotification("✨ *TIMELINE MILESTONE!* Nagdagdag ng memory si " + activeRole + " sa Our Timeline!");
+
+                    if (window.LoveStore.cloudHandlers && window.LoveStore.cloudHandlers.addMemory) {
+                        window.LoveStore.cloudHandlers.addMemory(memObj);
+                    }
+                });
+
+                function updateClock() {
+                    const clockEl = document.getElementById("live-clock");
+                    if (clockEl) clockEl.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                }
+                setInterval(updateClock, 1000);
+                updateClock();
+
+                if (window.lucide) window.lucide.createIcons();
+            });
+
+            window.showToast = function(title, message) {
+                const banner = document.getElementById("toast-banner");
+                if (!banner) return;
+                document.getElementById("toast-title").textContent = title;
+                document.getElementById("toast-message").textContent = message;
+                banner.classList.remove("hidden");
+                clearTimeout(window.toastTimer);
+                window.toastTimer = setTimeout(function() { banner.classList.add("hidden"); }, 3800);
+            }
+
+            function escapeHTML(str) {
+                if (!str) return "";
+                return String(str).replace(/[&<>'"]/g, function(tag) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag];
+                });
+            }
+
+            function triggerHeartBurst(event) {
+                const hearts = ["❤️", "💖", "💕", "💗", "✨", "🌸"];
+                const x = (event && event.clientX) ? event.clientX : window.innerWidth / 2;
+                const y = (event && event.clientY) ? event.clientY : window.innerHeight / 2;
+
+                for (let i = 0; i < 12; i++) {
+                    const heart = document.createElement("span");
+                    heart.className = "burst-heart";
+                    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                    heart.style.left = x + "px";
+                    heart.style.top = y + "px";
+
+                    const angle = (Math.PI * 2 * i) / 12;
+                    const distance = 55 + Math.random() * 75;
+                    heart.style.setProperty("--tx", (Math.cos(angle) * distance) + "px");
+                    heart.style.setProperty("--ty", (Math.sin(angle) * distance) + "px");
+
+                    document.body.appendChild(heart);
+                    setTimeout(function() { heart.remove(); }, 850);
+                }
+            }
+
+            setInterval(function() {
+                const container = document.getElementById("hearts-bg");
+                if (!container) return;
+                const heart = document.createElement("div");
+                const icons = ["❤️", "💗", "💖", "🌸", "💕"];
+                heart.className = "heart-particle";
+                heart.textContent = icons[Math.floor(Math.random() * icons.length)];
+                heart.style.left = (Math.random() * 100) + "vw";
+                heart.style.fontSize = (14 + Math.random() * 15) + "px";
+                const duration = 7 + Math.random() * 6;
+                heart.style.animationDuration = duration + "s";
+                container.appendChild(heart);
+                setTimeout(function() { heart.remove(); }, duration * 1000);
+            }, 950);
+        })();
+    </script>
+
+    <!-- FIREBASE CLOUD SYNC MODULE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, updateDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        (async function initCloudSync() {
+            try {
+                const firebaseConfig = {
+                    apiKey: "AIzaSyDUSVbe6HRkzjyn5r_77hGQIYAlvVbbcPQ",
+                    authDomain: "sweetnotes-d681c.firebaseapp.com",
+                    projectId: "sweetnotes-d681c",
+                    storageBucket: "sweetnotes-d681c.firebasestorage.app",
+                    messagingSenderId: "254505305126",
+                    appId: "1:254505305126:web:33f1642cf39f95099ad2e7",
+                    measurementId: "G-8NN4C0WH1Y"
+                };
+
+                const appId = 'love-os-berto-sunog-v3';
+
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+
+                await signInAnonymously(auth);
+
+                const user = auth.currentUser;
+                if (!user) return;
+
+                const statusEl = document.getElementById("sync-status-login");
+                if (statusEl) {
+                    statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Love Cloud Connected!</span>';
+                }
+
+                window.LoveStore.cloudHandlers = {
+                    saveLetter: async (author, data) => {
+                        if (!auth.currentUser) return;
+                        const key = author === "Sunog" ? "letter_sunog" : "letter_berto";
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'love_os_docs', key), data);
+                    },
+                    addReply: async (replyObj) => {
+                        if (!auth.currentUser) return;
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'love_os_replies', replyObj.id), replyObj);
+                    },
+                    addChat: async (msgObj) => {
+                        if (!auth.currentUser) return;
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'love_os_chat', msgObj.id), msgObj);
+                    },
+                    toggleLike: async (msgId, liked) => {
+                        if (!auth.currentUser) return;
+                        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'love_os_chat', msgId), { liked });
+                    },
+                    updateVoucher: async (vObj) => {
+                        if (!auth.currentUser) return;
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'love_os_vouchers', vObj.id), vObj);
+                    },
+                    addMemory: async (memObj) => {
+                        if (!auth.currentUser) return;
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'love_os_memories', memObj.id), memObj);
+                    },
+                    addAlbumPhoto: async (itemObj) => {
+                        if (!auth.currentUser) return;
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'love_os_album', itemObj.id), itemObj);
+                    },
+                    updateLocation: async (locData) => {
+                        if (!auth.currentUser) return;
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'love_os_locations', locData.user), locData);
+                    }
+                };
+
+                onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'love_os_docs', 'letter_sunog'), (snap) => {
+                    if (snap.exists()) {
+                        window.LoveStore.letters.Sunog = snap.data();
+                        if (window.getActiveRole()) window.renderAllDesktopApps();
+                    }
+                });
+
+                onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'love_os_docs', 'letter_berto'), (snap) => {
+                    if (snap.exists()) {
+                        window.LoveStore.letters.Berto = snap.data();
+                        if (window.getActiveRole()) window.renderAllDesktopApps();
+                    }
+                });
+
+                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'love_os_replies'), (snap) => {
+                    const list = [];
+                    snap.forEach(d => list.push(d.data()));
+                    if (list.length > 0) {
+                        list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                        window.LoveStore.replies = list;
+                        if (window.getActiveRole()) window.renderAllDesktopApps();
+                    }
+                });
+
+                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'love_os_chat'), (snap) => {
+                    const list = [];
+                    snap.forEach(d => list.push(d.data()));
+                    if (list.length > 0) {
+                        list.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+                        window.LoveStore.chat = list;
+                        if (window.getActiveRole()) window.renderChatView();
+                    }
+                });
+
+                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'love_os_vouchers'), (snap) => {
+                    const list = [];
+                    snap.forEach(d => list.push(d.data()));
+                    if (list.length > 0) {
+                        list.sort((a, b) => a.id.localeCompare(b.id));
+                        window.LoveStore.vouchers = list;
+                        if (window.getActiveRole()) window.renderVouchersView();
+                    }
+                });
+
+                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'love_os_memories'), (snap) => {
+                    const list = [];
+                    snap.forEach(d => list.push(d.data()));
+                    if (list.length > 0) {
+                        list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                        window.LoveStore.memories = list;
+                        if (window.getActiveRole()) window.renderTimelineView();
+                    }
+                });
+
+                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'love_os_album'), (snap) => {
+                    const list = [];
+                    snap.forEach(d => list.push(d.data()));
+                    if (list.length > 0) {
+                        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                        window.LoveStore.album = list;
+                        if (window.getActiveRole()) window.renderAlbumView();
+                    }
+                });
+
+                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'love_os_locations'), (snap) => {
+                    snap.forEach(d => {
+                        const data = d.data();
+                        if (data && data.user) {
+                            window.LoveStore.locations[data.user] = data;
+                        }
+                    });
+                    if (window.getActiveRole()) window.renderLocationStatusText();
+                });
+
+            } catch (err) {
+                console.warn("Cloud sync fallback mode:", err);
+            }
+        })();
+    </script>
+</body>
+</html>
