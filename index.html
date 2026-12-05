@@ -1666,7 +1666,35 @@
             }, 950);
         })();
     </script>
+    <!-- GPS Center Button Extension -->
+<div id="gps-float-btn" style="position: fixed; bottom: 80px; right: 20px; z-index: 9999; background: #ff4d6d; color: white; border-radius: 50%; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.3); cursor: pointer; font-size: 20px;" title="Pumunta sa aking Lokasyon">
+  📍
+</div>
 
+<script>
+  document.getElementById('gps-float-btn').addEventListener('click', function() {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(function(position) {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        
+        // Kung gumagamit ang app mo ng Leaflet map o Google Maps window instance
+        if (window.mapInstance) {
+          window.mapInstance.setView([lat, lng], 16);
+        } else if (typeof map !== 'undefined' && map.setView) {
+          map.setView([lat, lng], 16);
+        } else {
+          alert("Lokasyon mo: " + lat.toFixed(4) + ", " + lng.toFixed(4));
+        }
+      }, function(error) {
+        alert("Hindi makuha ang GPS location. Pakitiyak na naka-on ang GPS ng iyong phone.");
+      }, { enableHighAccuracy: true });
+    } else {
+      alert("Hindi suportado ng browser o app ang Geolocation.");
+    }
+  });
+</script>
+    
     <!-- FIREBASE CLOUD SYNC MODULE -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
