@@ -12,13 +12,12 @@
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
-        /* === MOBILE RESPONSIVE & LAYOUT STYLING === * /
+        /* === FIXED CHAT & MOBILE RESPONSIVE PATCH === */
         html, body {
             max-width: 100vw !important;
             overflow-x: hidden !important;
         }
 
-        /* STRICTLY HIDDEN CHAT PANEL BY DEFAULT ON DASHBOARD */
         #panel-chat {
             display: none !important;
             flex-direction: column !important;
@@ -26,7 +25,6 @@
             max-height: 85vh !important;
         }
 
-        /* ONLY DISPLAY CHAT WHEN ACTIVE FOLDER CLASS IS ADDED VIA JS */
         #panel-chat.flex {
             display: flex !important;
         }
@@ -44,6 +42,13 @@
             max-width: 100%;
             box-sizing: border-box;
             overflow-x: hidden;
+        }
+
+        .message-bubble {
+            max-width: 75%;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            box-sizing: border-box;
         }
 
         :root {
@@ -187,7 +192,7 @@
                 </div>
 
                 <p id="passcode-status" class="text-xs text-rose-400 font-medium mb-4 min-h-[18px] transition-colors">
-                    Hint: Our special date (09242025)
+                    Hint: Our special date (MMDDYYYY)
                 </p>
 
                 <div id="keypad-grid" class="grid grid-cols-3 gap-3 max-w-[260px] mx-auto">
@@ -250,6 +255,7 @@
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-3 text-xs font-medium">
+                    <!-- Profile Switcher & Avatar Customizer Trigger -->
                     <button type="button" id="btn-open-profile-modal" class="cursor-pointer flex items-center gap-2 bg-white/90 px-3 py-1.5 rounded-full border border-pink-200 shadow-sm hover:bg-rose-50 transition" title="Change Profile / Avatar">
                         <div id="header-user-avatar" class="w-6 h-6 rounded-full bg-rose-200 flex items-center justify-center text-xs overflow-hidden">🐻</div>
                         <span class="text-rose-900"><strong id="active-user-name" class="text-rose-600">Berto</strong> ⚙️</span>
@@ -284,7 +290,7 @@
                 </button>
             </div>
 
-            <!-- FOLDER NAVIGATION GRID -->
+            <!-- FOLDER NAVIGATION -->
             <nav id="desktop-folders-grid" class="grid grid-cols-2 sm:grid-cols-5 md:grid-cols-6 gap-3 sm:gap-4 mb-5">
                 <button type="button" data-tab="letter" class="cursor-pointer relative app-folder-btn glass-card rounded-2xl p-4 sm:p-5 flex flex-col items-center justify-center gap-2 text-center group">
                     <div class="w-12 h-12 rounded-2xl bg-pink-500 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition">
@@ -418,7 +424,7 @@
                 </div>
             </section>
 
-            <!-- APP 2: CHAT (HIDDEN BY DEFAULT, OPENS ONLY ON FOLDER CLICK) -->
+            <!-- APP 2: CHAT (Nakatago sa dashboard; magbubukas lang kapag na-click ang Chat Messenger folder) -->
             <section id="panel-chat" class="app-panel hidden glass-panel rounded-3xl p-4 sm:p-6 animate-pop-in flex-col max-h-[85vh]">
                 <div class="flex items-center justify-between pb-3 mb-3 border-b border-pink-200 shrink-0">
                     <div class="flex items-center gap-2.5">
@@ -548,6 +554,7 @@
                     <span class="text-xs bg-purple-100 text-purple-700 px-3 py-1 rounded-full font-bold">Exclusive Secret Area ✨</span>
                 </div>
 
+                <!-- Open When Secret Notes -->
                 <div class="bg-white/90 rounded-2xl p-5 border-2 border-pink-200 shadow-sm space-y-3">
                     <h3 class="font-bold text-rose-950 text-base flex items-center gap-2">
                         <span>💌</span>
@@ -570,6 +577,7 @@
                     <div id="surprise-note-display" class="hidden mt-3 p-4 rounded-xl bg-gradient-to-r from-rose-50 to-pink-50 border border-rose-200 text-xs sm:text-sm text-rose-950 font-medium leading-relaxed"></div>
                 </div>
 
+                <!-- Daily Mini Quiz Card -->
                 <div class="bg-white/90 rounded-2xl p-5 border-2 border-pink-200 shadow-sm space-y-3">
                     <h3 class="font-bold text-rose-950 text-base flex items-center gap-2">
                         <span>🧠</span>
@@ -593,7 +601,7 @@
         </footer>
     </div>
 
-    <!-- PROFILE / AVATAR MODAL -->
+    <!-- PROFILE / AVATAR CUSTOMIZER MODAL -->
     <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="glass-panel w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop-in text-center space-y-4">
             <div class="flex items-center justify-between pb-2 border-b border-pink-200">
@@ -633,7 +641,7 @@
         </div>
     </div>
 
-    <!-- NOTIFICATION TOAST -->
+    <!-- NOTIFICATION BANNER (Toast) -->
     <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden max-w-xs glass-panel rounded-2xl p-4 border-2 border-rose-400 shadow-xl animate-pop-in">
         <div class="flex items-start gap-3">
             <div class="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0">
@@ -646,7 +654,7 @@
         </div>
     </div>
 
-    <!-- CORE LOGIC & FIREBASE SYNC -->
+    <!-- LOCAL & APP LOGIC -->
     <script>
         (function() {
             const CORRECT_PASSCODE = "09242025";
@@ -702,6 +710,30 @@
                     localStorage.setItem("loveos_locations", JSON.stringify(window.LoveStore.locations));
                     localStorage.setItem("loveos_avatars", JSON.stringify(window.LoveStore.avatars));
                 } catch (e) {}
+            }
+            window.persistLocalStore = persistLocal;
+
+            function compressImage(file, maxWidth, quality, callback) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement("canvas");
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxWidth) {
+                            h = Math.round((h * maxWidth) / w);
+                            w = maxWidth;
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, w, h);
+                        callback(canvas.toDataURL("image/jpeg", quality));
+                    };
+                    img.src = evt.target.result;
+                };
+                reader.readAsDataURL(file);
             }
 
             function updateDots() {
@@ -766,6 +798,7 @@
                     triggerHeartBurst({ clientX: window.innerWidth / 2, clientY: window.innerHeight / 2 });
                     document.getElementById("passcode-step").classList.add("hidden");
                     document.getElementById("identity-step").classList.remove("hidden");
+                    window.updateAvatarUI();
                 } else {
                     if (statusEl) {
                         statusEl.textContent = "❌ Wrong passcode! Try again, love.";
@@ -788,7 +821,7 @@
                 isEditingOwnLetter = false;
                 viewedLetterAuthor = role === "Berto" ? "Sunog" : "Berto";
 
-                updateHeaderAvatarUI();
+                window.updateAvatarUI();
                 document.getElementById("active-user-name").textContent = role;
                 document.getElementById("welcome-heading").textContent = "Hi " + role + "! Welcome to Love OS ❤️";
                 document.getElementById("reply-btn-text").textContent = "Send Note to " + (role === "Berto" ? "Sunog" : "Berto");
@@ -810,7 +843,26 @@
                 if (window.lucide) window.lucide.createIcons();
             };
 
-            function updateHeaderAvatarUI() {
+            window.updateAvatarUI = function() {
+                const bertoAv = window.LoveStore.avatars["Berto"] || "🐻";
+                const sunogAv = window.LoveStore.avatars["Sunog"] || "☀️";
+
+                const loginBerto = document.getElementById("login-avatar-berto");
+                if (loginBerto) {
+                    loginBerto.innerHTML = bertoAv.startsWith("data:image")
+                        ? '<img src="' + bertoAv + '" class="w-full h-full object-cover" />'
+                        : bertoAv;
+                }
+
+                const loginSunog = document.getElementById("login-avatar-sunog");
+                if (loginSunog) {
+                    loginSunog.innerHTML = sunogAv.startsWith("data:image")
+                        ? '<img src="' + sunogAv + '" class="w-full h-full object-cover" />'
+                        : sunogAv;
+                }
+
+                if (!activeRole) return;
+
                 const avatarVal = window.LoveStore.avatars[activeRole] || (activeRole === "Berto" ? "🐻" : "☀️");
                 const headerWrap = document.getElementById("header-user-avatar");
                 if (headerWrap) {
@@ -835,7 +887,7 @@
                 if (titleEl) {
                     titleEl.textContent = "Chat with " + partner + " ❤️";
                 }
-            }
+            };
 
             window.openFolder = function(tabName) {
                 const foldersGrid = document.getElementById("desktop-folders-grid");
@@ -1268,6 +1320,7 @@
                 }
             }
 
+            // SURPRISE VAULT FUNCTIONS
             window.openSurpriseNote = function(type) {
                 const box = document.getElementById("surprise-note-display");
                 box.classList.remove("hidden");
@@ -1292,6 +1345,8 @@
             };
 
             document.addEventListener("DOMContentLoaded", function() {
+                window.updateAvatarUI();
+
                 document.querySelectorAll("#keypad-grid [data-key]").forEach(function(btn) {
                     btn.addEventListener("click", function(e) {
                         e.preventDefault();
@@ -1350,16 +1405,19 @@
                 document.getElementById("profile-avatar-file").addEventListener("change", function(e) {
                     const file = e.target.files[0];
                     if (!file) return;
-                    const reader = new FileReader();
-                    reader.onload = function(evt) {
-                        const base64Img = evt.target.result;
+                    compressImage(file, 300, 0.8, function(base64Img) {
                         window.LoveStore.avatars[activeRole] = base64Img;
                         persistLocal();
-                        updateHeaderAvatarUI();
+                        window.updateAvatarUI();
+                        window.renderChatView();
                         document.getElementById("profile-modal").classList.add("hidden");
                         showToast("Profile Updated! ✨", "Matagumpay na napalitan ang iyong profile picture!");
-                    };
-                    reader.readAsDataURL(file);
+
+                        if (window.LoveStore.cloudHandlers && window.LoveStore.cloudHandlers.updateAvatar) {
+                            window.LoveStore.cloudHandlers.updateAvatar(activeRole, base64Img);
+                        }
+                    });
+                    e.target.value = "";
                 });
 
                 document.getElementById("btn-miss-you-ping").addEventListener("click", function(e) {
@@ -1461,26 +1519,23 @@
                 document.getElementById("chat-image-file").addEventListener("change", function(e) {
                     const file = e.target.files[0];
                     if (!file) return;
-                    const reader = new FileReader();
-                    reader.onload = function(evt) {
-                        sendChatMessage("Nagpadala ng larawan 📸", evt.target.result);
+                    compressImage(file, 700, 0.75, function(base64Img) {
+                        sendChatMessage("Nagpadala ng larawan 📸", base64Img);
                         showToast("📸 Photo Shared!", activeRole + " sent a photo in chat!");
-                    };
-                    reader.readAsDataURL(file);
+                    });
                     e.target.value = "";
                 });
 
                 document.getElementById("album-image-file").addEventListener("change", function(e) {
                     const file = e.target.files[0];
                     if (!file) return;
-                    const reader = new FileReader();
-                    reader.onload = function(evt) {
+                    compressImage(file, 800, 0.8, function(base64Img) {
                         const now = new Date();
                         const timeStr = now.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                         const itemObj = {
                             id: "alb_" + Date.now(),
                             author: activeRole,
-                            image: evt.target.result,
+                            image: base64Img,
                             timeStr: timeStr,
                             createdAt: Date.now()
                         };
@@ -1494,8 +1549,7 @@
                         if (window.LoveStore.cloudHandlers && window.LoveStore.cloudHandlers.addAlbumPhoto) {
                             window.LoveStore.cloudHandlers.addAlbumPhoto(itemObj);
                         }
-                    };
-                    reader.readAsDataURL(file);
+                    });
                     e.target.value = "";
                 });
 
@@ -1616,34 +1670,28 @@
     <!-- FIREBASE CLOUD SYNC MODULE -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, updateDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         (async function initCloudSync() {
             try {
-                const firebaseConfig = typeof __firebase_config !== 'undefined' 
-                    ? JSON.parse(__firebase_config) 
-                    : {
-                        apiKey: "AIzaSyDUSVbe6HRkzjyn5r_77hGQIYAlvVbbcPQ",
-                        authDomain: "sweetnotes-d681c.firebaseapp.com",
-                        projectId: "sweetnotes-d681c",
-                        storageBucket: "sweetnotes-d681c.firebasestorage.app",
-                        messagingSenderId: "254505305126",
-                        appId: "1:254505305126:web:33f1642cf39f95099ad2e7",
-                        measurementId: "G-8NN4C0WH1Y"
-                    };
+                const firebaseConfig = {
+                    apiKey: "AIzaSyDUSVbe6HRkzjyn5r_77hGQIYAlvVbbcPQ",
+                    authDomain: "sweetnotes-d681c.firebaseapp.com",
+                    projectId: "sweetnotes-d681c",
+                    storageBucket: "sweetnotes-d681c.firebasestorage.app",
+                    messagingSenderId: "254505305126",
+                    appId: "1:254505305126:web:33f1642cf39f95099ad2e7",
+                    measurementId: "G-8NN4C0WH1Y"
+                };
 
-                const appId = typeof __app_id !== 'undefined' ? __app_id : 'love-os-berto-sunog-v3';
+                const appId = 'love-os-berto-sunog-v3';
 
                 const app = initializeApp(firebaseConfig);
                 const auth = getAuth(app);
                 const db = getFirestore(app);
 
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
+                await signInAnonymously(auth);
 
                 const user = auth.currentUser;
                 if (!user) return;
@@ -1686,6 +1734,10 @@
                     updateLocation: async (locData) => {
                         if (!auth.currentUser) return;
                         await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'love_os_locations', locData.user), locData);
+                    },
+                    updateAvatar: async (role, avatarData) => {
+                        if (!auth.currentUser) return;
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'love_os_avatars', role), { avatar: avatarData });
                     }
                 };
 
@@ -1693,6 +1745,31 @@
                 let initLoadVouchers = true;
                 let initLoadMemories = true;
                 let initLoadAlbum = true;
+                let initLoadAvatars = true;
+
+                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'love_os_avatars'), (snap) => {
+                    let changed = false;
+                    snap.forEach(d => {
+                        const data = d.data();
+                        if (d.id && data && data.avatar) {
+                            if (window.LoveStore.avatars[d.id] !== data.avatar) {
+                                window.LoveStore.avatars[d.id] = data.avatar;
+                                changed = true;
+                            }
+                        }
+                    });
+                    if (changed) {
+                        if (window.persistLocalStore) window.persistLocalStore();
+                        if (window.updateAvatarUI) window.updateAvatarUI();
+                        if (window.getActiveRole()) {
+                            if (window.renderChatView) window.renderChatView();
+                            if (!initLoadAvatars) {
+                                window.showToast("📸 Profile Pic Updated!", "May bagong profile picture ang partner mo! ✨");
+                            }
+                        }
+                    }
+                    initLoadAvatars = false;
+                });
 
                 onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'love_os_docs', 'letter_sunog'), (snap) => {
                     if (snap.exists()) {
@@ -1705,7 +1782,7 @@
                             }
                         }
                     }
-                }, (err) => console.warn(err));
+                });
 
                 onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'love_os_docs', 'letter_berto'), (snap) => {
                     if (snap.exists()) {
@@ -1718,7 +1795,7 @@
                             }
                         }
                     }
-                }, (err) => console.warn(err));
+                });
 
                 onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'love_os_replies'), (snap) => {
                     const list = [];
@@ -1728,7 +1805,7 @@
                         window.LoveStore.replies = list;
                         if (window.getActiveRole()) window.renderAllDesktopApps();
                     }
-                }, (err) => console.warn(err));
+                });
 
                 onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'love_os_chat'), (snap) => {
                     const list = [];
@@ -1746,7 +1823,7 @@
                         }
                     }
                     initLoadChat = false;
-                }, (err) => console.warn(err));
+                });
 
                 onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'love_os_vouchers'), (snap) => {
                     const list = [];
@@ -1762,7 +1839,7 @@
                         }
                     }
                     initLoadVouchers = false;
-                }, (err) => console.warn(err));
+                });
 
                 onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'love_os_memories'), (snap) => {
                     const list = [];
@@ -1779,7 +1856,7 @@
                         }
                     }
                     initLoadMemories = false;
-                }, (err) => console.warn(err));
+                });
 
                 onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'love_os_album'), (snap) => {
                     const list = [];
@@ -1796,7 +1873,7 @@
                         }
                     }
                     initLoadAlbum = false;
-                }, (err) => console.warn(err));
+                });
 
                 onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'love_os_locations'), (snap) => {
                     snap.forEach(d => {
@@ -1806,7 +1883,7 @@
                         }
                     });
                     if (window.getActiveRole()) window.renderLocationStatusText();
-                }, (err) => console.warn(err));
+                });
 
             } catch (err) {
                 console.warn("Cloud sync fallback mode:", err);
