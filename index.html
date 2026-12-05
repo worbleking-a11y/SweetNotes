@@ -150,6 +150,33 @@
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #fff0f5; border-radius: 9999px; }
         ::-webkit-scrollbar-thumb { background: #fb7185; border-radius: 9999px; }
+
+        /* === RESPONSIVE MOBILE FIT FIX (WALANG INALIS NA DESIGN) === */
+html, body {
+  max-width: 100vw !important;
+  overflow-x: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Siguraduhing hindi lalampas sa screen ang main window at chat container */
+body > div, main, .window, .container, .card, .chat-container, .app-container {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Ayusin ang input box at Send button para magkasya nang pantay sa loob ng box */
+input[type="text"], textarea {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Hayaan mag-scroll nang maayos ang quick replies sa loob lang ng chat box */
+div:has(> button) {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
     </style>
 </head>
 <body class="relative flex flex-col justify-between selection:bg-pink-300 selection:text-rose-900">
