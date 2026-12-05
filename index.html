@@ -26,6 +26,17 @@
   overflow-wrap: break-word;
   box-sizing: border-box;
 }
+        .chat-input-area {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  gap: 8px;
+}
+
+.chat-input-area input {
+  flex: 1;
+  min-width: 0; /* Mahalaga ito para hindi itulak ng input ang Send button palabas ng screen */
+}
         :root {
             --bg-blush: #fff0f5;
             --pink-soft: #ffe4ec;
