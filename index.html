@@ -20,10 +20,10 @@
         }
 
         #panel-chat {
-            display: none !important;
-            flex-direction: column !important;
-            height: auto !important;
-            max-height: 82vh !important;
+            display: none;
+            flex-direction: column;
+            height: auto;
+            max-height: 82vh;
         }
 
         #panel-chat.flex {
@@ -35,6 +35,8 @@
             min-height: 240px !important;
             max-height: calc(70vh - 120px) !important;
             overflow-y: auto !important;
+            display: flex;
+            flex-direction: column-reverse; /* Pinakabago ay laging nasa ibaba at automatic na hihila pataas ang luma */
             padding-bottom: 20px !important;
         }
 
@@ -269,7 +271,6 @@
                 </div>
 
                 <div class="flex items-center gap-2 text-xs font-medium">
-                    <!-- Profile Switcher & Avatar Customizer Trigger -->
                     <button type="button" id="btn-open-profile-modal" class="cursor-pointer flex items-center gap-1.5 bg-white/90 px-2.5 py-1 rounded-full border border-pink-200 shadow-sm hover:bg-rose-50 transition" title="Change Profile / Avatar">
                         <div id="header-user-avatar" class="w-5 h-5 rounded-full bg-rose-200 flex items-center justify-center text-[10px] overflow-hidden">🐻</div>
                         <span class="text-rose-900 text-xs"><strong id="active-user-name" class="text-rose-600">Berto</strong> ⚙️</span>
@@ -284,7 +285,6 @@
         </header>
 
         <div class="flex-grow max-w-5xl w-full mx-auto p-3 sm:p-6 md:p-8">
-            <!-- Location Status Banner -->
             <div class="glass-panel rounded-2xl px-3.5 py-2 mb-3 flex items-center justify-between text-xs animate-pop-in border border-pink-200">
                 <div class="flex items-center gap-1.5 text-rose-700 font-medium truncate">
                     <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500 shrink-0"></i>
@@ -304,7 +304,7 @@
                 </button>
             </div>
 
-            <!-- FOLDER NAVIGATION (DESKTOP / HOME GRID) -->
+            <!-- FOLDER NAVIGATION -->
             <nav id="desktop-folders-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 mb-4">
                 <button type="button" data-tab="letter" class="cursor-pointer relative app-folder-btn glass-card rounded-2xl p-3.5 sm:p-5 flex flex-col items-center justify-center gap-1.5 text-center group">
                     <div class="w-11 h-11 rounded-2xl bg-pink-500 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition">
@@ -439,8 +439,8 @@
                 </div>
             </section>
 
-            <!-- APP 2: CHAT MESSENGER -->
-            <section id="panel-chat" class="app-panel hidden glass-panel rounded-3xl p-3.5 sm:p-6 animate-pop-in flex-col max-h-[82vh]">
+            <!-- APP 2: CHAT MESSENGER (USING FLEX-COL-REVERSE) -->
+            <section id="panel-chat" class="app-panel hidden glass-panel rounded-3xl p-3.5 sm:p-6 animate-pop-in flex-col">
                 <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-pink-200 shrink-0">
                     <div class="flex items-center gap-2">
                         <div id="chat-partner-avatar-wrap" class="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center overflow-hidden shrink-0">☀️</div>
@@ -455,7 +455,7 @@
                     <span class="text-[10px] font-mono text-rose-400 hidden sm:inline">Chat_Messenger.app</span>
                 </div>
 
-                <div id="chat-messages-container" class="flex-grow overflow-y-auto space-y-2.5 p-2 bg-white/55 rounded-2xl border border-pink-100 mb-2">
+                <div id="chat-messages-container" class="overflow-y-auto space-y-2.5 p-2 bg-white/55 rounded-2xl border border-pink-100 mb-2">
                     <div class="text-center py-6 text-xs text-rose-400">Say hi to start your sweet conversation! 💕</div>
                 </div>
 
@@ -939,8 +939,7 @@
                     if (tabName === "chat" || tabName === "album") {
                         targetPanel.classList.add("flex");
                         if (tabName === "chat") {
-                            const chatBox = document.getElementById("chat-messages-container");
-                            if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+                            window.renderChatView();
                         }
                     }
                 }
@@ -1106,15 +1105,29 @@
                 }).join("");
             }
 
+            window.getTimestampMillis = function(ts) {
+                if (!ts) return Date.now();
+                if (typeof ts === 'number') return ts;
+                if (typeof ts.toMillis === 'function') return ts.toMillis();
+                if (ts.seconds) return ts.seconds * 1000;
+                return Date.now();
+            };
+
+            // === CHAT VIEW WITH FLEX-COL-REVERSE (LAGING NASA BABA ANG PINAKABAGO) ===
             window.renderChatView = function() {
                 const container = document.getElementById("chat-messages-container");
                 if (!container) return;
-                const messages = window.LoveStore.chat || [];
+                let messages = window.LoveStore.chat || [];
 
                 if (messages.length === 0) {
                     container.innerHTML = '<div class="text-center py-6 text-xs text-rose-400">Say hi to start your sweet conversation! 💕</div>';
                     return;
                 }
+
+                // I-sort mula pinakabago papuntang pinakaluma para sa flex-col-reverse
+                messages.sort(function(a, b) {
+                    return window.getTimestampMillis(b.serverTs || b.timestamp) - window.getTimestampMillis(a.serverTs || a.timestamp);
+                });
 
                 container.innerHTML = messages.map(function(m) {
                     const isMe = m.sender === activeRole;
@@ -1133,7 +1146,7 @@
                         ? '<img src="' + avatarVal + '" class="w-6 h-6 rounded-full object-cover mb-1 shadow-sm" />' 
                         : '<span class="text-base mb-1">' + avatarVal + '</span>';
 
-                    return '<div class="flex ' + alignClass + ' items-end gap-1.5">' +
+                    return '<div class="flex ' + alignClass + ' items-end gap-1.5 mb-2">' +
                         (!isMe ? avatarHTML : '') +
                         '<div class="max-w-[78%]">' +
                         '<div class="px-3.5 py-2 shadow-sm ' + bubbleClass + '">' +
@@ -1148,7 +1161,8 @@
                         '</div>';
                 }).join("");
 
-                container.scrollTop = container.scrollHeight;
+                // Sa flex-col-reverse, ang scrollTop na 0 ay saktong nakatutok sa pinakababa (pinakabagong mensahe)
+                container.scrollTop = 0;
 
                 container.querySelectorAll(".like-msg-btn").forEach(function(btn) {
                     btn.addEventListener("click", function() {
@@ -1262,7 +1276,7 @@
                 }).join("");
             }
 
-            // === ALBUM VIEW WITH DELETE BUTTON & OBJECT-CONTAIN ===
+            // === ALBUM VIEW WITH DELETE BUTTON ===
             window.renderAlbumView = function() {
                 const grid = document.getElementById("album-grid-container");
                 if (!grid) return;
@@ -1831,11 +1845,11 @@
         })();
     </script>
 
-    <!-- FIREBASE CLOUD SYNC MODULE -->
+    <!-- FIREBASE CLOUD SYNC MODULE WITH SERVER TIMESTAMP -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         (async function initCloudSync() {
             try {
@@ -1873,11 +1887,17 @@
                     },
                     addReply: async (replyObj) => {
                         if (!auth.currentUser) return;
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'love_os_replies', replyObj.id), replyObj);
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'love_os_replies', replyObj.id), {
+                            ...replyObj,
+                            serverTs: serverTimestamp()
+                        });
                     },
                     addChat: async (msgObj) => {
                         if (!auth.currentUser) return;
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'love_os_chat', msgObj.id), msgObj);
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'love_os_chat', msgObj.id), {
+                            ...msgObj,
+                            serverTs: serverTimestamp()
+                        });
                     },
                     toggleLike: async (msgId, liked) => {
                         if (!auth.currentUser) return;
@@ -1969,7 +1989,7 @@
                     const list = [];
                     snap.forEach(d => list.push(d.data()));
                     if (list.length > 0) {
-                        list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                        list.sort((a, b) => window.getTimestampMillis(b.serverTs || b.timestamp) - window.getTimestampMillis(a.serverTs || a.timestamp));
                         window.LoveStore.replies = list;
                         if (window.getActiveRole()) window.renderAllDesktopApps();
                     }
@@ -1979,12 +1999,12 @@
                     const list = [];
                     snap.forEach(d => list.push(d.data()));
                     if (list.length > 0) {
-                        list.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+                        list.sort((a, b) => window.getTimestampMillis(b.serverTs || b.timestamp) - window.getTimestampMillis(a.serverTs || a.timestamp));
                         const prevLen = window.LoveStore.chat.length;
                         window.LoveStore.chat = list;
                         if (window.getActiveRole()) {
                             window.renderChatView();
-                            const latest = list[list.length - 1];
+                            const latest = list[0]; // Sa flex-col-reverse, ang index 0 ang pinakabago
                             if (!initLoadChat && list.length > prevLen && latest && latest.sender !== window.getActiveRole()) {
                                 window.showToast("💬 Mensahe mula kay " + latest.sender, latest.text);
                             }
