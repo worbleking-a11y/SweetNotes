@@ -137,6 +137,15 @@
             animation: heartbeat 1.8s infinite ease-in-out;
         }
 
+        @keyframes spinHeart {
+            0% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.25) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); }
+        }
+        .animate-spin-heart {
+            animation: spinHeart 1.2s infinite ease-in-out;
+        }
+
         .keypad-btn {
             pointer-events: auto;
             cursor: pointer;
@@ -1253,7 +1262,7 @@
                 }).join("");
             }
 
-            // === ALBUM VIEW WITH DELETE BUTTON ===
+            // === ALBUM VIEW WITH DELETE BUTTON & OBJECT-CONTAIN ===
             window.renderAlbumView = function() {
                 const grid = document.getElementById("album-grid-container");
                 if (!grid) return;
@@ -1666,6 +1675,102 @@
 
                 if (window.lucide) window.lucide.createIcons();
             });
+
+            // Web Audio API Chime Sound Effect for Refresh
+            function playCuteRefreshSound() {
+                try {
+                    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const osc = audioCtx.createOscillator();
+                    const gainNode = audioCtx.createGain();
+
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.15);
+
+                    gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+
+                    osc.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.15);
+                } catch (e) {}
+            }
+
+            // Pull to Refresh with Haptic Feedback & Custom Heart Loader
+            (function() {
+                let touchStartY = 0;
+                let isPulling = false;
+
+                const loaderOverlay = document.createElement("div");
+                loaderOverlay.id = "custom-app-loader";
+                loaderOverlay.style.cssText = "position: fixed; inset: 0; background: rgba(255, 240, 245, 0.85); backdrop-filter: blur(5px); z-index: 99999; display: none; flex-direction: column; align-items: center; justify-content: center;";
+                loaderOverlay.innerHTML = `
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-rose-500 to-pink-400 flex items-center justify-center text-white text-3xl shadow-lg shadow-rose-300/60 animate-spin-heart">
+                        ❤️
+                    </div>
+                    <p class="text-xs font-bold text-rose-800 mt-3 tracking-wide">Kinukuha ang pinakabagong data...</p>
+                `;
+                document.body.appendChild(loaderOverlay);
+
+                const indicator = document.createElement("div");
+                indicator.id = "pull-refresh-indicator";
+                indicator.style.cssText = "position: fixed; top: -50px; left: 0; width: 100%; height: 50px; display: flex; align-items: center; justify-content: center; z-index: 99999; transition: transform 0.2s ease; background: rgba(255, 240, 245, 0.95); color: #be123c; font-size: 12px; font-weight: bold; border-bottom: 1px solid #fbcfe8;";
+                indicator.innerHTML = "🔄 Hilahin pa pababa para mag-refresh...";
+                document.body.appendChild(indicator);
+
+                window.addEventListener("touchstart", function(e) {
+                    if (window.scrollY === 0) {
+                        touchStartY = e.touches[0].clientY;
+                        isPulling = true;
+                    }
+                }, { passive: true });
+
+                window.addEventListener("touchmove", function(e) {
+                    if (!isPulling) return;
+                    const touchY = e.touches[0].clientY;
+                    const diff = touchY - touchStartY;
+
+                    if (diff > 0 && window.scrollY === 0) {
+                        const pullDistance = Math.min(diff * 0.4, 70);
+                        indicator.style.transform = `translateY(${pullDistance}px)`;
+                        
+                        if (diff > 120) {
+                            indicator.innerHTML = "✨ Bitiwan para mag-refresh!";
+                            if (navigator.vibrate) navigator.vibrate(15);
+                        } else {
+                            indicator.innerHTML = "🔄 Hilahin pa pababa para mag-refresh...";
+                        }
+                    }
+                }, { passive: true });
+
+                window.addEventListener("touchend", function(e) {
+                    if (!isPulling) return;
+                    isPulling = false;
+
+                    const touchEndY = e.changedTouches[0].clientY;
+                    const diff = touchEndY - touchStartY;
+
+                    if (diff > 120 && window.scrollY === 0) {
+                        indicator.style.transform = "translateY(0px)";
+                        
+                        playCuteRefreshSound();
+                        if (navigator.vibrate) navigator.vibrate([30, 50, 30]);
+
+                        loaderOverlay.style.display = "flex";
+                        
+                        setTimeout(function() {
+                            if (window.renderAllDesktopApps) {
+                                window.renderAllDesktopApps();
+                            }
+                            window.location.reload();
+                        }, 800);
+                    } else {
+                        indicator.style.transform = "translateY(0px)";
+                    }
+                });
+            })();
 
             window.showToast = function(title, message) {
                 const banner = document.getElementById("toast-banner");
